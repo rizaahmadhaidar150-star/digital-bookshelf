@@ -1,0 +1,2325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Library — Old World, New World (Complete Edition: Pages 1–70)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display, Merriweather / Lora & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400..700;1,400..600&family=Playfair+Display:ital,wght@0,500..800;1,500..600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Playfair Display"', 'Georgia', 'serif'],
+                        serif: ['Lora', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        parchment: '#faf6ee',
+                        parchmentDark: '#efe7d6',
+                        ink: '#261e18',
+                        inkMuted: '#59483b',
+                        burgundy: '#6e2329',
+                        gold: '#c89b45',
+                        walnut: '#3e2718',
+                        walnutDark: '#26170e',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Warm cream textured paper */
+        .paper-page {
+            background-color: #faf6ee;
+            background-image:
+                radial-gradient(rgba(110, 82, 48, 0.045) 1px, transparent 0),
+                linear-gradient(to right, rgba(62, 39, 24, 0.05) 0%, rgba(255, 255, 255, 0) 5%, rgba(255, 255, 255, 0) 95%, rgba(62, 39, 24, 0.05) 100%);
+            background-size: 22px 22px, 100% 100%;
+        }
+
+        /* Subtle center spine shadow (gutter) on desktop two-page spread */
+        .gutter-left {
+            background-image: linear-gradient(to left, rgba(38, 23, 14, 0.22) 0%, rgba(38, 23, 14, 0.06) 5%, transparent 18%);
+        }
+        .gutter-right {
+            background-image: linear-gradient(to right, rgba(38, 23, 14, 0.22) 0%, rgba(38, 23, 14, 0.06) 5%, transparent 18%);
+        }
+
+        /* Warm walnut wooden bookshelf plank */
+        .wood-shelf {
+            background: linear-gradient(180deg, #755034 0%, #573822 38%, #3c2515 100%);
+            box-shadow:
+                0 22px 38px -8px rgba(0, 0, 0, 0.72),
+                inset 0 2px 3px rgba(255, 232, 198, 0.18),
+                inset 0 -3px 6px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Hardcover lift effect */
+        .book-card {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+        .book-card:hover {
+            transform: translateY(-12px) scale(1.025);
+            box-shadow: 0 28px 40px -10px rgba(0, 0, 0, 0.68);
+        }
+
+        /* Pulsing hotspot pin ring */
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.75);
+                opacity: 0.95;
+            }
+            100% {
+                transform: scale(2.15);
+                opacity: 0;
+            }
+        }
+        .hotspot-pulse {
+            animation: pulse-ring 1.9s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        /* Page turn fade reveal */
+        @keyframes pageReveal {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .page-reveal {
+            animation: pageReveal 0.3s ease-out forwards;
+        }
+
+        /* Modal slide-up entrance */
+        @keyframes drawerIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .modal-in {
+            animation: drawerIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Scholarly table styling inside pages */
+        .book-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+        .book-table th {
+            background-color: #ebe0c8;
+            color: #2c1e14;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            text-align: left;
+            padding: 6px 7px;
+            border: 1px solid rgba(92, 68, 41, 0.25);
+        }
+        .book-table td {
+            padding: 5.5px 7px;
+            border: 1px solid rgba(92, 68, 41, 0.2);
+            vertical-align: top;
+            color: #33271e;
+        }
+        .book-table tr:nth-child(even) td {
+            background-color: rgba(110, 82, 48, 0.035);
+        }
+
+        /* Custom subtle scrollbar for pages */
+        .page-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .page-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .page-scroll::-webkit-scrollbar-thumb {
+            background: rgba(110, 82, 48, 0.25);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-[#1f1610] via-[#2a1d15] to-[#140e0a] text-stone-100 font-sans selection:bg-amber-300/35 selection:text-stone-950 overflow-x-hidden">
+
+    <!-- ==================== VIEW 1: WALNUT BOOKSHELF ==================== -->
+    <main id="shelf-view" class="min-h-screen flex flex-col justify-between max-w-6xl mx-auto px-4 sm:px-8 py-10 sm:py-14">
+        <header class="text-center mb-12 sm:mb-16">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold/15 border border-gold/30 text-amber-200 text-xs font-semibold uppercase tracking-widest mb-4">
+                <span>Interactive Scholarly Library</span>
+            </div>
+            <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-amber-50 mb-3">
+                The Study Bookshelf
+            </h1>
+            <p class="text-stone-300/85 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+                Select a hardcover volume below to open it into a two-page spread. Click the pulsing pins on any figure or chart to inspect detailed explanations and cited evidence.
+            </p>
+        </header>
+
+        <section class="w-full my-auto">
+            <div id="books-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10 px-2 sm:px-6 items-end relative z-10">
+                <!-- Rendered by JS -->
+            </div>
+
+            <!-- Walnut Wooden Plank -->
+            <div class="wood-shelf h-8 sm:h-10 w-full rounded-md relative z-0 -mt-1">
+                <div class="h-1 w-full bg-amber-100/15 rounded-t-md"></div>
+            </div>
+            <div class="flex justify-between px-10 -mt-0.5 opacity-65">
+                <div class="w-6 h-5 bg-[#23150b] rounded-b-sm shadow-lg"></div>
+                <div class="w-6 h-5 bg-[#23150b] rounded-b-sm shadow-lg"></div>
+            </div>
+        </section>
+
+        <footer class="text-center mt-14 text-xs sm:text-sm text-stone-400/75">
+            Complete Edition Active: Pages 1–70 (35 Spreads) • Chapters 1–12, Interactive Figures 1–7, Appendix A &amp; Full Clickable References
+        </footer>
+    </main>
+
+    <!-- ==================== VIEW 2: OPEN PHYSICAL BOOK READER ==================== -->
+    <div id="reader-view" class="hidden min-h-screen flex-col justify-between p-2.5 sm:p-5 lg:p-6">
+        <!-- Top Navigation Bar -->
+        <header class="w-full max-w-[1320px] mx-auto flex flex-wrap items-center justify-between gap-2.5 mb-3 sm:mb-4">
+            <button onclick="closeBook()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-stone-800/90 hover:bg-stone-700 text-amber-100 border border-stone-600/60 text-xs sm:text-sm font-medium transition shadow-md cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+                <span>Back to Shelf</span>
+            </button>
+
+            <div class="text-center flex-1 min-w-[160px] px-2 hidden md:block">
+                <h2 id="reader-title" class="font-display text-base sm:text-lg font-bold text-amber-50 truncate">Old World, New World</h2>
+                <p id="reader-subtitle" class="text-[11px] text-amber-200/70 truncate">Angry Streets, Calm Summits • Complete Edition (Pages 1–70)</p>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap justify-end">
+                <!-- Chapter Jump Dropdown -->
+                <select id="chapter-jump" onchange="handleChapterJump(this.value)" class="px-3 py-2 rounded-xl bg-stone-800/95 hover:bg-stone-700 text-amber-100 border border-stone-600/60 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-gold/60 cursor-pointer max-w-[180px] sm:max-w-[240px]">
+                    <option value="0">Cover &amp; Disclaimer (pp. 1–2)</option>
+                    <option value="1">TOC &amp; Preface (pp. 3–4)</option>
+                    <option value="2">Introduction (pp. 5–6)</option>
+                    <option value="3">Framework &amp; Fig. 1 (pp. 7–8)</option>
+                    <option value="4">Thesis &amp; Tables 1–2 (pp. 9–10)</option>
+                    <option value="5">Methodology &amp; Findings (pp. 11–12)</option>
+                    <option value="6">Ch. 1: Europe’s Streets (pp. 13–14)</option>
+                    <option value="7">Ch. 1: Chronology &amp; Fig. 2 (pp. 15–16)</option>
+                    <option value="8">Ch. 1: Injuries &amp; Fig. 3 (pp. 17–18)</option>
+                    <option value="9">Ch. 1: Structural Numbers (pp. 19–20)</option>
+                    <option value="10">Ch. 2: Anarchy &amp; Billionaires (pp. 21–22)</option>
+                    <option value="11">Ch. 3: Southport &amp; Table 7 (pp. 23–24)</option>
+                    <option value="12">Ch. 3: Fig. 4 &amp; Comparisons (pp. 25–26)</option>
+                    <option value="13">Ch. 4: Elon Musk (pp. 27–28)</option>
+                    <option value="14">Ch. 4: Table 11 &amp; DSA Fine (pp. 29–30)</option>
+                    <option value="15">Ch. 5: Donald Trump &amp; Jan 6 (pp. 31–32)</option>
+                    <option value="16">Ch. 5: Tables 12–13 (pp. 33–34)</option>
+                    <option value="17">Ch. 6: Pragmatic, Not Extreme? (pp. 35–36)</option>
+                    <option value="18">Ch. 6: Tables 15–16 (pp. 37–38)</option>
+                    <option value="19">Ch. 7: Automation &amp; Table 17 (pp. 39–40)</option>
+                    <option value="20">Ch. 7: Figs. 5–6 (pp. 41–42)</option>
+                    <option value="21">Ch. 7: WEF Jobs &amp; Wages (pp. 43–44)</option>
+                    <option value="22">Ch. 8: Private Fortresses (pp. 45–46)</option>
+                    <option value="23">Ch. 8: Fig. 7 &amp; Tables 19–20 (pp. 47–48)</option>
+                    <option value="24">Ch. 9: Exit Options &amp; Table 21 (pp. 49–50)</option>
+                    <option value="25">Ch. 9: Ukraine &amp; Loyalty (pp. 51–52)</option>
+                    <option value="26">Ch. 10: Columbian Exchange (pp. 53–54)</option>
+                    <option value="27">Ch. 11: Three Scenarios 2027 (pp. 55–56)</option>
+                    <option value="28">Ch. 12: What Remains (pp. 57–58)</option>
+                    <option value="29">Ch. 12: Public Good &amp; Closing (pp. 59–60)</option>
+                    <option value="30">Appendix A: Glossary &amp; Refs A–B (pp. 61–62)</option>
+                    <option value="31">References: C–G (pp. 63–64)</option>
+                    <option value="32">References: H–L (pp. 65–66)</option>
+                    <option value="33">References: N–R (pp. 67–68)</option>
+                    <option value="34">References: S–W (pp. 69–70)</option>
+                </select>
+
+                <!-- Jump-to-Page Number Input -->
+                <form onsubmit="handlePageJump(event)" class="inline-flex items-center gap-1.5 bg-stone-800/95 border border-stone-600/60 rounded-xl px-2.5 py-1.5">
+                    <label for="page-jump-input" class="text-[11px] text-amber-200/75 font-medium hidden sm:inline">Go to p.</label>
+                    <input id="page-jump-input" type="number" min="1" max="70" placeholder="1–70" class="w-12 bg-stone-900/90 text-amber-50 text-xs font-semibold text-center rounded-md px-1 py-1 border border-stone-600 focus:outline-none focus:border-gold">
+                    <button type="submit" class="px-2 py-1 rounded-md bg-gold/90 hover:bg-gold text-stone-950 text-[11px] font-bold transition cursor-pointer">Go</button>
+                </form>
+            </div>
+        </header>
+
+        <!-- Open Physical Hardcover Frame -->
+        <div class="w-full max-w-[1320px] mx-auto flex-1 flex items-center justify-center my-1">
+            <div class="w-full rounded-2xl p-2 sm:p-3.5 shadow-[0_32px_75px_rgba(0,0,0,0.82)]" style="background-color: #401418;">
+                <!-- Layered page stack -->
+                <div class="bg-[#e6dcc6] rounded-xl p-1 sm:p-1.5 shadow-inner">
+                    <!-- Two-page spread on desktop / single stacked pages on mobile -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 rounded-lg overflow-hidden min-h-[580px] lg:min-h-[650px] relative shadow-md">
+                        <!-- Center spine crease -->
+                        <div class="hidden lg:block absolute left-1/2 top-0 bottom-0 w-px bg-stone-900/25 z-20 -translate-x-1/2 pointer-events-none"></div>
+
+                        <!-- LEFT PAGE -->
+                        <article id="left-page" class="paper-page gutter-left text-ink p-5 sm:p-8 lg:p-10 flex flex-col justify-between page-reveal page-scroll lg:max-h-[710px] lg:overflow-y-auto">
+                            <div>
+                                <!-- Running Header -->
+                                <div class="flex items-center justify-between text-[10.5px] font-sans font-semibold uppercase tracking-[0.14em] text-burgundy/80 border-b border-ink/15 pb-2.5 mb-5 gap-2">
+                                    <span id="left-running-left">OLD WORLD, NEW WORLD</span>
+                                    <span id="left-running-right" class="truncate text-inkMuted">Section</span>
+                                </div>
+                                <div id="left-body"></div>
+                            </div>
+                            <!-- Left Page Footer -->
+                            <div class="mt-7 pt-3 border-t border-ink/10 flex items-center justify-between text-xs font-serif text-inkMuted/80">
+                                <span id="left-page-num" class="font-bold">1</span>
+                                <span class="italic text-[11px]">Old World, New World</span>
+                            </div>
+                        </article>
+
+                        <!-- RIGHT PAGE -->
+                        <section id="right-page" class="paper-page gutter-right text-ink p-5 sm:p-8 lg:p-10 flex flex-col justify-between border-t lg:border-t-0 border-ink/15 page-reveal page-scroll lg:max-h-[710px] lg:overflow-y-auto">
+                            <div>
+                                <!-- Running Header -->
+                                <div class="flex items-center justify-between text-[10.5px] font-sans font-semibold uppercase tracking-[0.14em] text-burgundy/80 border-b border-ink/15 pb-2.5 mb-5 gap-2">
+                                    <span id="right-running-left" class="truncate text-inkMuted">Section</span>
+                                    <span id="right-running-right">OLD WORLD, NEW WORLD</span>
+                                </div>
+                                <div id="right-body"></div>
+                            </div>
+                            <!-- Right Page Footer -->
+                            <div class="mt-7 pt-3 border-t border-ink/10 flex items-center justify-between text-xs font-serif text-inkMuted/80">
+                                <span class="italic text-[11px]">Complete Edition • Pages 1–70</span>
+                                <span id="right-page-num" class="font-bold">2</span>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation Bar -->
+        <footer class="w-full max-w-[1320px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 mt-4">
+            <button id="btn-prev" onclick="turnSpread(-1)" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-parchment hover:bg-white text-ink font-semibold text-sm shadow-lg transition disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+                <span>Previous Spread</span>
+            </button>
+
+            <div class="flex flex-col items-center gap-1.5">
+                <div id="spread-dots" class="flex items-center gap-1.5 flex-wrap justify-center max-w-[360px] sm:max-w-[560px]"></div>
+                <span id="spread-counter" class="text-xs text-amber-200/80 font-medium">Pages 1–2 of 60 (Spread 1 / 30)</span>
+            </div>
+
+            <button id="btn-next" onclick="turnSpread(1)" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gold hover:bg-amber-300 text-stone-950 font-semibold text-sm shadow-lg transition disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+                <span>Next Spread</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </footer>
+    </div>
+
+    <!-- ==================== HOTSPOT EXPLANATION MODAL ==================== -->
+    <div id="hotspot-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onclick="closeHotspot()">
+        <div class="modal-in w-full max-w-lg bg-parchment text-ink rounded-2xl shadow-2xl border-2 border-gold/45 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="bg-gradient-to-r from-[#2c1914] to-[#572226] px-6 py-4 flex items-start justify-between gap-4 text-amber-50">
+                <div>
+                    <span id="modal-badge" class="inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-gold/25 text-amber-200 mb-1.5">Figure Note</span>
+                    <h4 id="modal-title" class="font-display text-xl font-bold leading-snug">Detail</h4>
+                </div>
+                <button onclick="closeHotspot()" class="p-1.5 rounded-lg hover:bg-white/10 text-amber-200 transition cursor-pointer" aria-label="Close modal">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p id="modal-body" class="font-serif text-[14.5px] leading-relaxed text-[#33271e]"></p>
+                <div class="p-3.5 rounded-xl bg-burgundy/[0.06] border border-burgundy/20 text-xs text-[#47362a] leading-relaxed">
+                    <span class="font-bold uppercase tracking-wider text-burgundy block mb-1">Source &amp; Evidence Note</span>
+                    <span id="modal-source"></span>
+                </div>
+                <button onclick="closeHotspot()" class="w-full py-2.5 rounded-xl bg-[#2c1914] hover:bg-[#42261e] text-amber-50 font-semibold text-sm transition cursor-pointer">
+                    Close Panel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODULAR BOOK ARCHITECTURE & LOGIC ==================== -->
+    <script>
+        /**
+         * INTERACTIVE HOTSPOT REGISTRY (referenced by Figure 1–4)
+         */
+        const hotspotData = {
+            // Figure 1: Conceptual Framework (p. 8)
+            'fig1-old': {
+                badge: 'Figure 1 • Layer 1',
+                title: 'Old World: Inherited Institutions',
+                body: '“Old World” points to the historical power structures we have inherited: nation-states, public schools and hospitals, law, labor unions, and street protest as a form of voice. French schools and Spain’s housing system represent the strained Old World in 2026.',
+                source: 'Old World, New World, pp. 7–8 (Figure 1). Author’s analytical construct, not a standard historical classification.'
+            },
+            'fig1-new': {
+                badge: 'Figure 1 • Layer 2',
+                title: 'New World: Platforms, Automation & Capital',
+                body: '“New World” refers to the fast-moving economic and technological forces reorganizing the inherited order: digital communication platforms, industrial automation (542,000 new robots in 2024), and enormous concentration of capital (US$18.3 trillion held by 3,000+ billionaires).',
+                source: 'Old World, New World, pp. 8–10; Oxfam International (2026a); IFR (2025).'
+            },
+            'fig1-modern': {
+                badge: 'Figure 1 • Layer 3',
+                title: 'Modern World: New Power Configuration',
+                body: '“Modern World” names the result of the encounter between the two: a new configuration of power among the state, corporations, and extremely wealthy individuals. Cross-border rhetoric, DSA fines, and private fortresses are the visible face of the Modern World.',
+                source: 'Old World, New World, pp. 8 & 72 (Table 22).'
+            },
+
+            // Figure 2: France October 2026 Participants & Enforcement (p. 16)
+            'fig2-participants': {
+                badge: 'Figure 2 • Participant Counts',
+                title: 'Why Participant Numbers Are Political (410k–800k)',
+                body: 'On 17 October 2026, estimates ranged from 550,000 (Interior Minister) to 800,000 (organizers)—a gap of 250,000 people (~45% above the lower count). On 24 October, the range spanned 410k–800k. Those showing movement strength cite high counts; those emphasizing control cite low counts.',
+                source: 'Uzan (2026), citing franceinfo; Figure 2 (p. 17).'
+            },
+            'fig2-garde': {
+                badge: 'Figure 2 • Police Detention',
+                title: '2,700 Gardes à Vue (17 Oct) & 1,314 Arrests (24 Oct)',
+                body: 'Enforcement must be split into three stages: arrests, detentions, and sentences. Gardes à vue is temporary police detention before deciding whether prosecution proceeds. None of these figures is a finding of guilt; legal proceedings were still ongoing.',
+                source: 'Uzan (2026), citing Euronews & Ministry of Justice reports (p. 17).'
+            },
+            'fig2-jailed': {
+                badge: 'Figure 2 • Jailed Ratio Caution',
+                title: '217 People Jailed (~8% Rough Ratio)',
+                body: '217 people were jailed after 17 October—roughly 8% of the 2,700 gardes à vue figure. Because both figures came from one report without confirmation that all 217 came from those 2,700, treat 8% strictly as a rough ratio, not a true conversion rate to prison sentences.',
+                source: 'Author’s calculation from Uzan (2026), Figure 2 (p. 17).'
+            },
+
+            // Figure 3: French Public Opinion (p. 18)
+            'fig3-support': {
+                badge: 'Figure 3 • 7 October Poll',
+                title: '55% Support the Student Movement',
+                body: 'A 7 October poll cited by CFR showed a majority (55%) supported the student movement’s grievances over teacher shortages, overcrowded classrooms (~30 students/class), and decaying buildings.',
+                source: 'Uzan (2026), Council on Foreign Relations (p. 18).'
+            },
+            'fig3-blame': {
+                badge: 'Figure 3 • Post-17 October Survey',
+                title: '81% Blame the Government for Violence',
+                body: 'While President Macron and most establishment parties blamed the “ultra-left,” 81% of respondents in a post-17 Oct survey blamed the government—revealing a wide trust gulf between official and public narratives. Different polls cannot be added together.',
+                source: 'Uzan (2026), Figure 3 (p. 18).'
+            },
+            'fig3-politics': {
+                badge: 'Figure 3 • 2027 Presidential Race',
+                title: 'Le Pen (>30%) & Mélenchon (17%)',
+                body: 'After 17 October, polls showed Marine Le Pen maintaining her lead above 30% while Jean-Luc Mélenchon rose to 17%, setting up a polarized contest between two extremes ahead of the April 2027 presidential election.',
+                source: 'Uzan (2026), Figure 3 (pp. 15 & 18).'
+            },
+
+            // Figure 4: Southport Timeline (p. 26)
+            'fig4-rumor': {
+                badge: 'Figure 4 • 29 July 2024, 16:49',
+                title: 'First Post with the False Name (~27M Views)',
+                body: 'Hours after the Southport tragedy, posts naming an invented asylum seeker (“Ali-Al-Shakati”) spread across X, reaching an estimated 27 million impressions within one day—30,000 mentions from 18,000 distinct accounts before noon the next day.',
+                source: 'House of Commons Home Affairs Committee (2025), Table 7 & pp. 28–29.'
+            },
+            'fig4-correction': {
+                badge: 'Figure 4 • 30 July 2024, 12:12',
+                title: 'Official Denial After 19 h 23 min Lag',
+                body: 'Merseyside Police denied the false name 19 hours and 23 minutes after the first documented post. Strict UK laws barring identification of suspects under 18 and contempt-of-court rules created an information vacuum that rumor exploited.',
+                source: 'House of Commons Home Affairs Committee (2025), Figure 4 (pp. 29–30).'
+            },
+            'fig4-violence': {
+                badge: 'Figure 4 • 30 July 2024, 19:47',
+                title: 'Violence Begins 7 h 35 min Post-Correction',
+                body: 'At 19:40, ~70 people broke away from a peaceful vigil toward the Southport mosque; violence erupted seven minutes later. The committee concluded that the exact causal weight of disinformation remains uncertain, though social media was a key organizing tool.',
+                source: 'House of Commons Home Affairs Committee (2025), pp. 28–32.'
+            },
+
+            // Figure 5: New Industrial Robot Installations by Country, 2024 (p. 41)
+            'fig5-china': {
+                badge: 'Figure 5 • #1 Global Installer',
+                title: 'China: 295,000 New Robots (~54% Share)',
+                body: 'Out of 542,000 new industrial robots installed worldwide in 2024, China alone accounted for 295,000 units—more than half of global annual installations. China’s annual installation ratio compared with the United States (34,200) is roughly 8.6 to 1.',
+                source: 'International Federation of Robotics (2025), World Robotics 2025 (p. 54).'
+            },
+            'fig5-top6': {
+                badge: 'Figure 5 • High Concentration',
+                title: 'Japan, US, South Korea, Germany & India',
+                body: 'Combined with China (295k), Japan (44,500; 8%), the United States (34,200; 6%), South Korea (30,600; 6%), Germany (26,982; 5%), and India (9,100; 1.7%) represent roughly 440,000 units—about 81% of all new industrial robots installed in 2024.',
+                source: 'International Federation of Robotics (2025), author’s share calculation (p. 54).'
+            },
+            'fig5-europe': {
+                badge: 'Figure 5 • Old World Slowdown',
+                title: 'Italy, Mexico, Spain, France & UK',
+                body: 'Old World installations fell sharply in 2024: France dropped 24% to 4,900 units, and the UK fell 35% to 2,500 units. Italy installed 8,783, Mexico 5,600, and Spain 5,100 units—highlighting widening technological asymmetry.',
+                source: 'International Federation of Robotics (2025), pp. 54–55.'
+            },
+
+            // Figure 6: Share of Robot Installations by Region, 2024 (p. 42)
+            'fig6-asia': {
+                badge: 'Figure 6 • Regional Dominance',
+                title: 'Asia: 74% of Global Installations',
+                body: 'Asia absorbed nearly three-quarters (74%) of all new industrial robots installed in 2024, driven primarily by China, Japan, and South Korea—confirming that manufacturing automation is heavily concentrated in one region.',
+                source: 'International Federation of Robotics (2025), Figure 6 (p. 55).'
+            },
+            'fig6-europe': {
+                badge: 'Figure 6 • Regional Share',
+                title: 'Europe: 16% of Global Installations',
+                body: 'All of Europe absorbed just 16% of global new installations in 2024. The sharp declines in France (−24%) and the UK (−35%) underscore why Europe in 2026 feels like a strained “Old World” reacting to faster technological change elsewhere.',
+                source: 'International Federation of Robotics (2025), pp. 55 & 73.'
+            },
+            'fig6-americas': {
+                badge: 'Figure 6 • Regional Share',
+                title: 'Americas: 9% of Global Installations',
+                body: 'The Americas accounted for 9% of new robot installations in 2024, led by the United States (34,200 units, with an operational stock of ~393,700—roughly one-fifth of China’s stock).',
+                source: 'International Federation of Robotics (2025), pp. 51 & 55.'
+            },
+
+            // Figure 7: Ukraine Electricity Demand vs Capacity, Jan 2026 (p. 47)
+            'fig7-demand': {
+                badge: 'Figure 7 • Peak Winter Load',
+                title: '18 GW Electricity Demand',
+                body: 'In mid-January 2026, Ukraine’s winter electricity demand reached 18 gigawatts (GW). During shortages, industrial load was the first to be cut so that households and essential public services received priority through policy decisions.',
+                source: 'International Energy Agency (2026a, 2026b), Figure 7 (pp. 62–63).'
+            },
+            'fig7-capacity': {
+                badge: 'Figure 7 • Available Generation',
+                title: '~11 GW System Capacity',
+                body: 'System capacity stood at only about 11 GW—leaving severe rolling blackouts across the country. Several regions, including Kyiv, lost electricity for 17 hours or more per day despite decentralized assets and emergency imports.',
+                source: 'International Energy Agency (2026a), Figure 7 (p. 62–63).'
+            },
+            'fig7-deficit': {
+                badge: 'Figure 7 • Resilience Gap',
+                title: '7 GW Deficit & Equipment Lead Times',
+                body: 'A 7 GW gap demonstrates why private resilience is conditional: critical equipment like small cogeneration units and substation gear takes 6–9 months to deliver, and connecting delivered units often takes months.',
+                source: 'International Energy Agency (2026b), pp. 62–63.'
+            }
+        };
+
+        /**
+         * HELPER: Build reusable interactive SVG wrappers with pulsing pins
+         */
+        function renderFigureHtml(svgContent, pins) {
+            const pinsMarkup = pins.map((p, idx) => `
+                <button
+                    onclick="openHotspot('${p.id}')"
+                    style="left: ${p.x}%; top: ${p.y}%;"
+                    class="absolute -translate-x-1/2 -translate-y-1/2 z-10 group cursor-pointer focus:outline-none"
+                    aria-label="Inspect ${p.label}">
+                    <span class="hotspot-pulse absolute inset-0 rounded-full bg-burgundy/75"></span>
+                    <span class="relative flex items-center justify-center w-6 h-6 rounded-full bg-burgundy text-amber-50 font-sans font-bold text-[10px] border-2 border-parchment shadow-md group-hover:scale-110 group-hover:bg-gold group-hover:text-stone-950 transition-all">
+                        ${idx + 1}
+                    </span>
+                </button>
+            `).join('');
+
+            const pillsMarkup = pins.map((p, idx) => `
+                <button onclick="openHotspot('${p.id}')" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-ink/[0.06] hover:bg-burgundy/15 text-ink border border-ink/15 transition cursor-pointer">
+                    <span class="w-4 h-4 rounded-full bg-burgundy text-amber-50 text-[9.5px] font-bold flex items-center justify-center">${idx + 1}</span>
+                    <span>${p.label}</span>
+                </button>
+            `).join('');
+
+            return `
+                <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden shadow-inner border border-ink/15 bg-[#f2ebdc]">
+                    ${svgContent}
+                    ${pinsMarkup}
+                </div>
+                <div class="flex flex-wrap justify-center gap-1.5 mt-3">${pillsMarkup}</div>
+            `;
+        }
+
+        /**
+         * MODULAR PAGE ARRAY — PART 1 (Pages 1–30 / 15 Spreads)
+         * To append Part 2 (Chapters 5–12) and Part 3 (Appendices & complete References),
+         * simply push additional page objects to `bookPages`.
+         */
+        const bookPages = [
+            // ================= PAGE 1 =================
+            {
+                pageNumber: 1,
+                section: 'Title Page',
+                html: `
+                    <div class="min-h-[470px] flex flex-col items-center justify-center text-center px-3 py-8 border-2 border-gold/40 rounded-lg bg-gradient-to-b from-parchment to-[#f2e8d4]">
+                        <span class="text-[10.5px] font-sans font-bold uppercase tracking-[0.22em] text-burgundy mb-5">A Popular Scholarly Study</span>
+                        <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-[#1f1610] tracking-tight leading-tight mb-3">
+                            OLD WORLD,<br>NEW WORLD
+                        </h1>
+                        <div class="w-16 h-0.5 bg-gold my-3"></div>
+                        <h2 class="font-serif italic text-lg sm:text-xl text-burgundy font-medium mb-4">
+                            Angry Streets, Calm Summits
+                        </h2>
+                        <p class="font-serif text-sm text-inkMuted max-w-sm leading-relaxed mb-6">
+                            Extreme Wealth, the Rhetoric of Chaos, and the Fragility of Public Order
+                        </p>
+                        <p class="font-sans text-[11px] uppercase tracking-wider text-inkMuted/80 max-w-xs leading-relaxed">
+                            Protest, Billionaire Power, and the Exchange between the Old World and the New World
+                        </p>
+                        <div class="mt-8 px-3 py-1 rounded-full bg-burgundy/10 border border-burgundy/25 text-burgundy font-sans text-[10px] font-bold uppercase tracking-widest">
+                            Part 1 Active • Pages 1–30
+                        </div>
+                    </div>
+                `
+            },
+            // ================= PAGE 2 =================
+            {
+                pageNumber: 2,
+                section: 'Disclaimer & Edition Note',
+                html: `
+                    <div class="min-h-[470px] flex flex-col justify-between py-6">
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-burgundy mb-4">Author’s Disclaimer</h3>
+                            <p class="font-serif text-[14.5px] leading-relaxed text-[#33271e] mb-4">
+                                This book is not an accusation against any individual or group, and it is not a defense of rioting. Many entrepreneurs and billionaires have built companies that provide jobs and useful technology.
+                            </p>
+                            <p class="font-serif text-[14.5px] leading-relaxed text-[#33271e]">
+                                This work tests a harder question: whether extreme wealth and anti-government rhetoric can weaken public order, and who is most protected when that order wavers—without assuming the answer is already known from the start.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-ink/[0.04] border border-ink/15 text-xs font-serif text-inkMuted space-y-2">
+                            <p><strong class="text-ink font-sans uppercase tracking-wider text-[10.5px]">Interactive Architecture Note</strong></p>
+                            <p>This digital edition preserves the complete modular structure of the 90-page manuscript. <strong>Part 1 (Pages 1–30)</strong> covers the Preface, Introduction, Chapters 1–3, and Chapter 4, including interactive Figures 1–4.</p>
+                            <p class="italic text-burgundy/90">Part 2 (Chapters 5–12) and Part 3 (Appendices &amp; complete References with clickable URLs) are queued to append seamlessly into this reader.</p>
+                        </div>
+                    </div>
+                `
+            },
+            // ================= PAGE 3 =================
+            {
+                pageNumber: 3,
+                section: 'Table of Contents',
+                html: `
+                    <h3 class="font-display text-2xl font-bold text-[#1f1610] mb-4">Table of Contents</h3>
+                    <div class="space-y-1.5 text-[12.5px] font-serif">
+                        <div class="flex justify-between border-b border-dotted border-ink/25 pb-1"><span class="font-semibold text-burgundy">Introduction</span><span>Why Order Is Never Only About the Police</span></div>
+                        <div class="flex justify-between border-b border-dotted border-ink/25 pb-1"><span class="font-semibold">Chapter 1</span><span>Europe’s Streets in 2026: France &amp; Spain</span></div>
+                        <div class="flex justify-between border-b border-dotted border-ink/25 pb-1"><span class="font-semibold">Chapter 2</span><span>Anarchy, Billionaires &amp; Chaos</span></div>
+                        <div class="flex justify-between border-b border-dotted border-ink/25 pb-1"><span class="font-semibold">Chapter 3</span><span>The Amplification Machine: Southport</span></div>
+                        <div class="flex justify-between border-b border-dotted border-ink/25 pb-1"><span class="font-semibold">Chapter 4</span><span>From Comment to Stage: Elon Musk</span></div>
+                        <div class="pt-2 text-[10px] font-sans font-bold uppercase tracking-widest text-inkMuted/70">Queued for Part 2 &amp; Part 3</div>
+                        <div class="flex justify-between text-inkMuted/75 border-b border-dotted border-ink/15 pb-1"><span>Chapter 5</span><span>Two Contested Words: Donald Trump</span></div>
+                        <div class="flex justify-between text-inkMuted/75 border-b border-dotted border-ink/15 pb-1"><span>Chapter 6</span><span>Pragmatic, Not Extreme?</span></div>
+                        <div class="flex justify-between text-inkMuted/75 border-b border-dotted border-ink/15 pb-1"><span>Chapter 7</span><span>When the Lights Go Out: Automation</span></div>
+                        <div class="flex justify-between text-inkMuted/75 border-b border-dotted border-ink/15 pb-1"><span>Chapter 8</span><span>Private Fortresses: Bunkers &amp; Safety</span></div>
+                        <div class="flex justify-between text-inkMuted/75 border-b border-dotted border-ink/15 pb-1"><span>Chapter 9</span><span>Who Can Leave? Map of Exit Options</span></div>
+                        <div class="flex justify-between text-inkMuted/75 border-b border-dotted border-ink/15 pb-1"><span>Chapter 10</span><span>Old World, New World: Columbian Exchange</span></div>
+                        <div class="flex justify-between text-inkMuted/75 border-b border-dotted border-ink/15 pb-1"><span>Chapter 11</span><span>Three Scenarios toward 2027</span></div>
+                        <div class="flex justify-between text-inkMuted/75 border-b border-dotted border-ink/15 pb-1"><span>Chapter 12</span><span>What Remains When Order Is Seen Clearly</span></div>
+                        <div class="flex justify-between text-inkMuted/75"><span>Appendices &amp; References</span><span>Glossary &amp; Full URLs</span></div>
+                    </div>
+                `
+            },
+            // ================= PAGE 4 =================
+            {
+                pageNumber: 4,
+                section: 'Preface',
+                html: `
+                    <h3 class="font-display text-2xl font-bold text-[#1f1610] mb-4">Preface</h3>
+                    <div class="font-serif text-[14px] leading-relaxed text-[#33271e] space-y-3.5">
+                        <p>I wrote this book about the wave of protests in France and Spain, and then asked whether anarchy and modern billionaires are helping to heat up the anti-government sentiment that damages order. There is one tantalizing idea: that automation and factory programming can keep billionaires calm even when the lights go out.</p>
+                        <p>When I first read that question, I felt two opposing impulses. The first impulse was to answer <em>“yes,”</em> because that answer feels satisfying: there is a puppet master, there is an explanation, there is someone to blame. The second impulse was to answer <em>“no,”</em> because I know how easily the story of a single puppet master becomes lazy thinking.</p>
+                        <p>This book is the result of holding back both impulses long enough to examine the evidence. Data serve as support for the argument, not the other way around.</p>
+                    </div>
+                    <div class="mt-6 p-4 rounded-xl bg-burgundy/[0.06] border-l-4 border-burgundy">
+                        <p class="font-serif italic text-[13.5px] text-[#3a2a1e]">“One conviction of mine that accompanies every page that follows is that order does not belong to any police force, party, or billionaire.”</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 5 =================
+            {
+                pageNumber: 5,
+                section: 'List of Figures & Tables',
+                html: `
+                    <h3 class="font-display text-xl font-bold text-[#1f1610] mb-3">List of Figures (1–7)</h3>
+                    <ul class="font-serif text-[12px] space-y-1 text-[#33271e] list-decimal list-inside mb-4">
+                        <li>The book’s conceptual framework <em>(Interactive on p. 8)</em></li>
+                        <li>France Oct 2026: Participants &amp; enforcement <em>(Interactive on p. 16)</em></li>
+                        <li>French public opinion <em>(Interactive on p. 18)</em></li>
+                        <li>Southport rumor, correction &amp; violence lag <em>(Interactive on p. 26)</em></li>
+                        <li>New industrial robot installations by country, 2024 <em>(Part 2)</em></li>
+                        <li>Share of robot installations by region, 2024 <em>(Part 2)</em></li>
+                        <li>Ukraine’s electricity demand &amp; capacity, Jan 2026 <em>(Part 2)</em></li>
+                    </ul>
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">Selected Tables (1–29 Total)</h3>
+                    <div class="font-serif text-[11px] text-inkMuted leading-relaxed space-y-1">
+                        <p><strong>Part 1 (pp. 1–30):</strong> Table 1 (Chain of hypotheses) • Table 2 (Eight opening figures) • Tables 3–4 (France &amp; Spain chronologies) • Table 5 (Injuries, 14 Oct) • Table 6 (Ch. 2 source strengths) • Table 7 (Southport timeline) • Tables 8–9 (Event comparisons) • Tables 10–11 (Musk statements &amp; evaluation).</p>
+                        <p><strong>Part 2 &amp; 3:</strong> Tables 12–29 cover Trump, evidence matrices, factory resilience, private fortresses, exit options, 2027 scenarios, and source/statistics audits.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 6 =================
+            {
+                pageNumber: 6,
+                section: 'Introduction',
+                html: `
+                    <span class="text-[10.5px] font-sans font-bold uppercase tracking-widest text-burgundy">Introduction</span>
+                    <h3 class="font-display text-2xl font-bold text-[#1f1610] leading-snug mt-1 mb-3">Why Order Is Never Only About the Police</h3>
+                    <p class="font-serif italic text-[13px] text-burgundy mb-3 border-l-2 border-gold pl-3">“Order only feels valuable when it begins to disappear.” — Epigraph by the author</p>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p>In autumn 2026, two images captured Europe’s mood. In <strong>France</strong>, a teachers’ strike in Créteil on 17 September over staff shortages snowballed until more than a thousand high schools were affected and <strong>550,000–800,000</strong> marched on 17 October (Uzan, 2026). In <strong>Spain</strong>, the 23 September eviction of an 87-year-old woman ignited housing protests centered in Madrid’s Puerta del Sol (Latona &amp; Martinez, 2026).</p>
+                        <p>Two overly easy answers must be rejected: that billionaires engineered the riots, and that wealth has nothing to do with them. This book uses a <strong>three-role framework</strong>:</p>
+                        <ul class="list-disc list-inside space-y-1 text-[13px] pl-1">
+                            <li><strong>Cause:</strong> the factor that gives rise to the anger.</li>
+                            <li><strong>Amplifier:</strong> the factor that accelerates, widens, or hardens it.</li>
+                            <li><strong>Beneficiary / Protected Party:</strong> those positioned to survive or profit when order wavers.</li>
+                        </ul>
+                    </div>
+                `
+            },
+            // ================= PAGE 7 =================
+            {
+                pageNumber: 7,
+                section: 'Introduction • Framework',
+                html: `
+                    <h3 class="font-display text-xl font-bold text-[#1f1610] mb-3">The Book’s Framework: Old World, New World, Modern World</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p>In history, “Old World” and “New World” named two hemispheres separated until Columbus’s voyage in 1492, then linked by a vast exchange of crops, animals, diseases, trade, and people that reshaped who was strong and who was weak.</p>
+                        <p>Here, the terms serve as a three-part analytical tool:</p>
+                        <p><strong>Old World</strong> points to inherited historical structures: nation-states, public schools and hospitals, law, labor unions, and street protest as a form of voice.</p>
+                        <p><strong>New World</strong> points to fast-moving economic and technological changes: digital platforms, automation, and enormous concentrations of capital.</p>
+                        <p><strong>Modern World</strong> names the outcome of their encounter: a new configuration of power among the state, corporations, and extremely wealthy individuals.</p>
+                    </div>
+                    <div class="mt-4 p-3.5 rounded-lg bg-gold/15 border border-gold/35 text-[12px] font-serif text-ink">
+                        Readers who disagree with this grouping can still follow the argument: every claim in the chapters stands on its own cited evidence.
+                    </div>
+                `
+            },
+            // ================= PAGE 8 =================
+            {
+                pageNumber: 8,
+                section: 'Figure 1 • Interactive',
+                html: `
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-[11px] font-sans font-bold uppercase tracking-wider text-burgundy">Figure 1 • Conceptual Framework</span>
+                        <span class="text-[10.5px] font-sans px-2 py-0.5 rounded-full bg-gold/25 text-ink font-medium">Click pins 1–3</span>
+                    </div>
+                    ${renderFigureHtml(`
+                        <svg viewBox="0 0 420 315" class="w-full h-full">
+                            <rect width="420" height="315" fill="#f5efe2"/>
+                            <g class="cursor-pointer" onclick="openHotspot('fig1-old')">
+                                <rect x="40" y="26" width="340" height="68" rx="10" fill="#efe4d2" stroke="#7a5e42" stroke-width="2"/>
+                                <text x="210" y="53" text-anchor="middle" font-family="Playfair Display, serif" font-weight="700" font-size="16" fill="#2b1f16">OLD WORLD</text>
+                                <text x="210" y="75" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#523f30">State • Law • Schools • Public Institutions • Unions • Protest</text>
+                            </g>
+                            <line x1="210" y1="96" x2="210" y2="117" stroke="#6e2329" stroke-width="2.5"/>
+                            <polygon points="204,113 216,113 210,122" fill="#6e2329"/>
+                            <g class="cursor-pointer" onclick="openHotspot('fig1-new')">
+                                <rect x="40" y="124" width="340" height="66" rx="10" fill="#dde8f2" stroke="#365c7d" stroke-width="2"/>
+                                <text x="210" y="150" text-anchor="middle" font-family="Playfair Display, serif" font-weight="700" font-size="16" fill="#172d40">NEW WORLD</text>
+                                <text x="210" y="172" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#284661">Digital Platforms • Automation • Concentration of Capital</text>
+                            </g>
+                            <line x1="210" y1="192" x2="210" y2="213" stroke="#6e2329" stroke-width="2.5"/>
+                            <polygon points="204,209 216,209 210,218" fill="#6e2329"/>
+                            <g class="cursor-pointer" onclick="openHotspot('fig1-modern')">
+                                <rect x="40" y="220" width="340" height="72" rx="10" fill="#f0d9dc" stroke="#6e2329" stroke-width="2"/>
+                                <text x="210" y="246" text-anchor="middle" font-family="Playfair Display, serif" font-weight="700" font-size="16" fill="#4f1419">MODERN WORLD</text>
+                                <text x="210" y="266" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#592025">A new configuration of power among the state,</text>
+                                <text x="210" y="281" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#592025">corporations, and extremely wealthy individuals</text>
+                            </g>
+                        </svg>
+                    `, [
+                        { id: 'fig1-old', x: 86, y: 19, label: 'Old World' },
+                        { id: 'fig1-new', x: 86, y: 50, label: 'New World' },
+                        { id: 'fig1-modern', x: 86, y: 81, label: 'Modern World' }
+                    ])}
+                    <p class="font-serif italic text-[11.5px] text-inkMuted text-center mt-3">
+                        Figure 1. The book’s conceptual framework. Author’s analytical construct (accessed 27 Nov 2026).
+                    </p>
+                `
+            },
+            // ================= PAGE 9 =================
+            {
+                pageNumber: 9,
+                section: 'Working Thesis',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">Working Thesis &amp; Chain of Hypotheses</h3>
+                    <p class="font-serif text-[12.5px] text-[#33271e] mb-3 leading-relaxed">
+                        <strong>Thesis:</strong> Extreme wealth does not have to drive chaos in order to weaken public order. It can work subtly through influence channels and private survival capacity that reduces interest in shared institutions.
+                    </p>
+                    <table class="book-table">
+                        <thead><tr><th>#</th><th>Hypothesis Link</th><th>Evidence Level</th></tr></thead>
+                        <tbody>
+                            <tr><td>1</td><td>2026 EU protests rooted in material conditions</td><td><strong>Strong</strong> (Ch. 1)</td></tr>
+                            <tr><td>2</td><td>Extreme wealth provides political access</td><td>Strong / Moderate (Ch. 2)</td></tr>
+                            <tr><td>3</td><td>Channel owners shape discourse</td><td>Moderate (Ch. 3–4)</td></tr>
+                            <tr><td>4</td><td>False info acceleration can trigger violence</td><td>Moderate (Ch. 3)</td></tr>
+                            <tr><td>5</td><td>Far-reaching rhetoric reinforces tension</td><td>Weak–Moderate (Ch. 4–6)</td></tr>
+                            <tr><td>6</td><td>Wealth buys private survival capacity</td><td>Moderate (Ch. 7–8)</td></tr>
+                            <tr><td>7</td><td>Private capacity reduces shared interest</td><td><em>Hypothesis</em> (Ch. 8–9)</td></tr>
+                            <tr><td>8</td><td>Thus extreme wealth can weaken order</td><td><em>Hypothesis</em> (Ch. 12)</td></tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            // ================= PAGE 10 =================
+            {
+                pageNumber: 10,
+                section: 'Table 2 • Opening Facts',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">Table 2: Eight Opening Figures</h3>
+                    <p class="font-serif text-[12px] text-inkMuted mb-3">Material from streets, online spaces, wealth, factories, and power grids—connected by societal resilience.</p>
+                    <table class="book-table">
+                        <thead><tr><th>Figure</th><th>Meaning</th><th>Source</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>550k–800k</strong></td><td>French national rally (17 Oct 2026)</td><td>Uzan (2026)</td></tr>
+                            <tr><td><strong>6,000+</strong></td><td>Arrested 28 Sep–5 Oct (~90% minors detained)</td><td>Uzan (2026)</td></tr>
+                            <tr><td><strong>1,804</strong></td><td>2024 UK riots arrests (to 22 Jan 2025)</td><td>UK HAC (2025)</td></tr>
+                            <tr><td><strong>27 million</strong></td><td>Impressions of false Southport name (1 day)</td><td>UK HAC (2025)</td></tr>
+                            <tr><td><strong>US$18.3T</strong></td><td>Wealth of 3,000+ billionaires</td><td>Oxfam (2026a)</td></tr>
+                            <tr><td><strong>&gt;11%</strong></td><td>Forbes billionaires seeking/holding office</td><td>Krcmaric et al. (2024)</td></tr>
+                            <tr><td><strong>542,000</strong></td><td>New industrial robots installed (2024)</td><td>IFR (2025)</td></tr>
+                            <tr><td><strong>18 vs 11 GW</strong></td><td>Ukraine electricity demand vs capacity</td><td>IEA (2026a)</td></tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            // ================= PAGE 11 =================
+            {
+                pageNumber: 11,
+                section: 'Methodology Note',
+                html: `
+                    <h3 class="font-display text-xl font-bold text-[#1f1610] mb-3">Methodology: How This Book Works</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p>Three claim types are strictly separated throughout:</p>
+                        <ul class="space-y-2 list-disc list-inside">
+                            <li><strong>Factual claims:</strong> Directly backed by cited sources (e.g., arrest totals, robot installations).</li>
+                            <li><strong>Derived claims:</strong> Author’s calculations from published figures (percentages or ratios).</li>
+                            <li><strong>Speculative claims:</strong> Explicitly labeled as <em>hypothesis</em>, <em>illustrative assessment</em>, or <em>thought exercise</em>.</li>
+                        </ul>
+                        <p>Sources span four groups: policy/research institutions (CFR, Eurofound, OECD, IEA, IFR, WEF), official parliamentary reports, peer-reviewed journals, and news agencies (Reuters, AP). Advocacy reports like Oxfam are paired with academic studies.</p>
+                    </div>
+                    <div class="mt-4 p-3 rounded-lg bg-ink/[0.05] text-[12px] font-serif text-inkMuted">
+                        <strong>Cutoff:</strong> Snapshot closed at end of November 2026; sources are predominantly English and French.
+                    </div>
+                `
+            },
+            // ================= PAGE 12 =================
+            {
+                pageNumber: 12,
+                section: 'Ten Findings',
+                html: `
+                    <h3 class="font-display text-xl font-bold text-[#1f1610] mb-3">Ten Findings That May Surprise You</h3>
+                    <ol class="font-serif text-[12.2px] leading-[1.52] text-[#33271e] list-decimal list-inside space-y-1.5">
+                        <li>No source identifies billionaires as drivers of the 2026 French or Spanish protests (Ch. 1).</li>
+                        <li>“4,000× more likely to hold office” reflects just 242 billionaires among ~8B people (Ch. 2).</li>
+                        <li>Peter Thiel questioned democracy—yet proposed <em>exiting</em> politics, not burning it down (Ch. 2).</li>
+                        <li>In Southport, violence erupted 7+ hours after police denied the rumor (Ch. 3).</li>
+                        <li>10,000 people rallied to counter a protest that was never planned (Ch. 3).</li>
+                        <li>Musk shifted from a brief 2024 reply to a 2025 rally speech before 110,000 (Ch. 4).</li>
+                        <li>A Senate majority voted Trump guilty, short of 67; 2025 pardons covered police attackers (Ch. 5).</li>
+                        <li>Pragmatic in aims does not mean low in institutional impact (Ch. 6).</li>
+                        <li>“Lights-out” factories still need electricity; Ukraine cut industrial load first (Ch. 7–8).</li>
+                        <li>A bunker buys energy and supplies—never the order that gives wealth value (Ch. 8–9).</li>
+                    </ol>
+                `
+            },
+            // ================= PAGE 13 =================
+            {
+                pageNumber: 13,
+                section: 'Chapter 1',
+                html: `
+                    <span class="text-[10.5px] font-sans font-bold uppercase tracking-widest text-burgundy">Chapter 1</span>
+                    <h3 class="font-display text-2xl font-bold text-[#1f1610] leading-snug mt-1 mb-3">Europe’s Streets in 2026: France &amp; Spain</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p>On <strong>17 September 2026</strong>, teachers at a high school in <strong>Créteil</strong> struck over staff shortages. Blockade videos spread on social media, pulling in over 1,000 of France’s ~3,700 high schools. By 17 October, Marseille’s city hall was stormed, Limoges’s city hall was burned, and ~3,000 shops were looted (Uzan, 2026).</p>
+                        <p>Six days later, on <strong>23 September</strong>, 87-year-old <strong>María del Carmen “Maricarmen” Abascal</strong> was evicted in Madrid after seven decades. ~1,000 people camped in Puerta del Sol. After conservative opposition parties rejected an emergency decree in parliament, tens of thousands marched again (Latona &amp; Martinez, 2026).</p>
+                        <p>Long-term context matters: <strong>Eurofound (2024)</strong> found no 20-year decline in European political social cohesion—unemployment and material hardship, not conspiracy, fuel protest waves.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 14 =================
+            {
+                pageNumber: 14,
+                section: 'Chapter 1 • Roles',
+                html: `
+                    <h3 class="font-display text-xl font-bold text-[#1f1610] mb-3">Causes, Amplifiers, and Stowaways</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p>Using the book’s three-role framework:</p>
+                        <p><strong>Causes:</strong> Understaffed schools, living costs, diesel prices, and unaffordable housing. No source names billionaires as drivers of either wave.</p>
+                        <p><strong>Amplifiers:</strong> Social media videos, trade union networks (CGT), the Yellow Vests, harsh enforcement, and Spain’s parliamentary rejection.</p>
+                        <p><strong>Stowaways:</strong> Extreme groups—what Macron called the “ultra-left” in France and far-right activists reported near the Madrid camp—riding a movement they did not create.</p>
+                    </div>
+                    <div class="mt-5 p-4 rounded-xl bg-burgundy/[0.06] border-l-4 border-burgundy">
+                        <p class="text-[11px] font-sans font-bold uppercase tracking-wider text-burgundy mb-1">Political Paradox</p>
+                        <p class="font-serif text-[13px] text-[#3a2a1e]">Street unrest tends to benefit politicians promising law and order. After 17 Oct, Le Pen stayed above 30% while Mélenchon climbed to 17% ahead of spring 2027.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 15 =================
+            {
+                pageNumber: 15,
+                section: 'Tables 3 & 4',
+                html: `
+                    <h3 class="font-display text-base font-bold text-[#1f1610] mb-2">Table 3: Chronology of France (2026)</h3>
+                    <table class="book-table mb-4">
+                        <thead><tr><th>Date</th><th>Key Event</th></tr></thead>
+                        <tbody>
+                            <tr><td>17 Sep</td><td>Créteil teachers strike; blockade video goes viral</td></tr>
+                            <tr><td>28 Sep–5 Oct</td><td>6,000+ arrested; ~90% of detainees are minors</td></tr>
+                            <tr><td>7 Oct</td><td>Poll: 55% support the student movement</td></tr>
+                            <tr><td>14 Oct</td><td>PM Lecornu reports 1,334 recorded injuries</td></tr>
+                            <tr><td>17 Oct</td><td>550k–800k march; Limoges hall burned; ~3,000 shops looted</td></tr>
+                            <tr><td>24 Oct</td><td>Further protest wave; 1,314 arrests</td></tr>
+                            <tr><td>5 Nov</td><td>National union &amp; student rally (Reuters, 2026)</td></tr>
+                        </tbody>
+                    </table>
+                    <h3 class="font-display text-base font-bold text-[#1f1610] mb-2">Table 4: Chronology of Spain</h3>
+                    <table class="book-table">
+                        <thead><tr><th>Date</th><th>Key Event</th></tr></thead>
+                        <tbody>
+                            <tr><td>5 Apr 2025</td><td>Protests against housing crisis &amp; tourist flats</td></tr>
+                            <tr><td>23 Sep 2026</td><td>Eviction of Maricarmen Abascal (87); Puerta del Sol camp</td></tr>
+                            <tr><td>30 Sep 2026</td><td>Govt. issues emergency decree; protests widen</td></tr>
+                            <tr><td>2–3 Oct 2026</td><td>Opposition rejects decree; tens of thousands march</td></tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            // ================= PAGE 16 =================
+            {
+                pageNumber: 16,
+                section: 'Figure 2 • Interactive',
+                html: `
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-[11px] font-sans font-bold uppercase tracking-wider text-burgundy">Figure 2 • France, Oct 2026</span>
+                        <span class="text-[10.5px] font-sans px-2 py-0.5 rounded-full bg-gold/25 text-ink font-medium">Click pins 1–3</span>
+                    </div>
+                    ${renderFigureHtml(`
+                        <svg viewBox="0 0 420 315" class="w-full h-full">
+                            <rect width="420" height="315" fill="#f5efe2"/>
+                            <text x="108" y="34" text-anchor="middle" font-family="Playfair Display, serif" font-weight="700" font-size="13" fill="#261e18">Estimated Participants</text>
+                            <text x="315" y="34" text-anchor="middle" font-family="Playfair Display, serif" font-weight="700" font-size="13" fill="#261e18">Enforcement Totals</text>
+                            <!-- Left Range Bars -->
+                            <line x1="28" y1="220" x2="195" y2="220" stroke="#7a5e42" stroke-width="1.2"/>
+                            <text x="36" y="238" font-family="Inter, sans-serif" font-size="9.5" fill="#59483b">410k</text>
+                            <text x="102" y="238" font-family="Inter, sans-serif" font-size="9.5" fill="#59483b">550k</text>
+                            <text x="166" y="238" font-family="Inter, sans-serif" font-size="9.5" fill="#59483b">800k</text>
+                            <g class="cursor-pointer" onclick="openHotspot('fig2-participants')">
+                                <text x="26" y="92" font-family="Inter, sans-serif" font-weight="700" font-size="10" fill="#261e18">17 Oct</text>
+                                <rect x="104" y="74" width="78" height="28" rx="4" fill="#2f5678"/>
+                                <text x="26" y="160" font-family="Inter, sans-serif" font-weight="700" font-size="10" fill="#261e18">24 Oct</text>
+                                <rect x="44" y="142" width="138" height="28" rx="4" fill="#3a6b94"/>
+                            </g>
+                            <!-- Divider -->
+                            <line x1="210" y1="22" x2="210" y2="275" stroke="#c9bba2" stroke-dasharray="4 3"/>
+                            <!-- Right Bars -->
+                            <line x1="228" y1="220" x2="398" y2="220" stroke="#7a5e42" stroke-width="1.2"/>
+                            <rect x="236" y="152" width="44" height="68" rx="4" fill="#2f5678"/>
+                            <text x="258" y="144" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="10" fill="#261e18">1,314</text>
+                            <text x="258" y="236" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#33271e">Arrested</text>
+                            <text x="258" y="248" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#59483b">24 Oct</text>
+
+                            <g class="cursor-pointer" onclick="openHotspot('fig2-garde')">
+                                <rect x="292" y="80" width="44" height="140" rx="4" fill="#3a6b94"/>
+                                <text x="314" y="72" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="10" fill="#261e18">2,700</text>
+                                <text x="314" y="236" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#33271e">Gardes à vue</text>
+                                <text x="314" y="248" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#59483b">17 Oct</text>
+                            </g>
+
+                            <g class="cursor-pointer" onclick="openHotspot('fig2-jailed')">
+                                <rect x="348" y="206" width="44" height="14" rx="3" fill="#6e2329"/>
+                                <text x="370" y="198" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="10" fill="#6e2329">217</text>
+                                <text x="370" y="236" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#33271e">Jailed</text>
+                                <text x="370" y="248" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#6e2329">~8% ratio</text>
+                            </g>
+                        </svg>
+                    `, [
+                        { id: 'fig2-participants', x: 34, y: 29, label: 'Political Counts' },
+                        { id: 'fig2-garde', x: 75, y: 42, label: '2,700 Gardes à vue' },
+                        { id: 'fig2-jailed', x: 88, y: 65, label: '217 Jailed (~8%)' }
+                    ])}
+                    <p class="font-serif italic text-[11.5px] text-inkMuted text-center mt-3">
+                        Figure 2. Participant estimate ranges &amp; enforcement stages. Source: Uzan (2026), processed.
+                    </p>
+                `
+            },
+            // ================= PAGE 17 =================
+            {
+                pageNumber: 17,
+                section: 'Table 5 • Injuries',
+                html: `
+                    <h3 class="font-display text-xl font-bold text-[#1f1610] mb-3">Table 5: Recorded Injuries (14 Oct 2026)</h3>
+                    <p class="font-serif text-[13px] text-[#33271e] mb-3 leading-relaxed">Announced by Prime Minister Sébastien Lecornu; percentages calculated by the author:</p>
+                    <table class="book-table mb-4">
+                        <thead><tr><th>Category of Injured</th><th>Count</th><th>% of Total</th></tr></thead>
+                        <tbody>
+                            <tr><td>Law enforcement personnel</td><td><strong>937</strong></td><td><strong>70.2%</strong></td></tr>
+                            <tr><td>Students</td><td>248</td><td>18.6%</td></tr>
+                            <tr><td>Education personnel</td><td>149</td><td>11.2%</td></tr>
+                            <tr><td><strong>Total recorded</strong></td><td><strong>1,334</strong></td><td><strong>100%</strong></td></tr>
+                        </tbody>
+                    </table>
+                    <p class="font-serif text-[13px] leading-relaxed text-[#33271e]">
+                        Security forces account for ~70% of recorded injuries—yet the images circulating widest online showed teenagers beaten or injured by stun grenades. Both facts are equally true; public impression depends on which facts fill the screen.
+                    </p>
+                `
+            },
+            // ================= PAGE 18 =================
+            {
+                pageNumber: 18,
+                section: 'Figure 3 • Interactive',
+                html: `
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-[11px] font-sans font-bold uppercase tracking-wider text-burgundy">Figure 3 • French Public Opinion</span>
+                        <span class="text-[10.5px] font-sans px-2 py-0.5 rounded-full bg-gold/25 text-ink font-medium">Click pins 1–3</span>
+                    </div>
+                    ${renderFigureHtml(`
+                        <svg viewBox="0 0 420 315" class="w-full h-full">
+                            <rect width="420" height="315" fill="#f5efe2"/>
+                            <text x="210" y="34" text-anchor="middle" font-family="Playfair Display, serif" font-weight="700" font-size="14" fill="#261e18">French Public Opinion (Different Polls)</text>
+
+                            <text x="30" y="82" font-family="Inter, sans-serif" font-size="10.5" fill="#261e18">Supports student movement (7 Oct)</text>
+                            <rect x="30" y="90" width="320" height="22" rx="4" fill="#e5dcc9"/>
+                            <g class="cursor-pointer" onclick="openHotspot('fig3-support')">
+                                <rect x="30" y="90" width="176" height="22" rx="4" fill="#2f5678"/>
+                                <text x="214" y="105" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#2f5678">55%</text>
+                            </g>
+
+                            <text x="30" y="140" font-family="Inter, sans-serif" font-size="10.5" fill="#261e18">Blames government for 17 Oct violence</text>
+                            <rect x="30" y="148" width="320" height="22" rx="4" fill="#e5dcc9"/>
+                            <g class="cursor-pointer" onclick="openHotspot('fig3-blame')">
+                                <rect x="30" y="148" width="259" height="22" rx="4" fill="#6e2329"/>
+                                <text x="297" y="163" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#6e2329">81%</text>
+                            </g>
+
+                            <text x="30" y="198" font-family="Inter, sans-serif" font-size="10.5" fill="#261e18">Le Pen support (after 17 Oct)</text>
+                            <rect x="30" y="206" width="320" height="22" rx="4" fill="#e5dcc9"/>
+                            <g class="cursor-pointer" onclick="openHotspot('fig3-politics')">
+                                <rect x="30" y="206" width="96" height="22" rx="4" fill="#8b3138"/>
+                                <text x="134" y="221" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#8b3138">&gt;30%</text>
+                            </g>
+
+                            <text x="30" y="254" font-family="Inter, sans-serif" font-size="10.5" fill="#261e18">Mélenchon support (after 17 Oct)</text>
+                            <rect x="30" y="262" width="320" height="22" rx="4" fill="#e5dcc9"/>
+                            <rect x="30" y="262" width="54" height="22" rx="4" fill="#b04a52"/>
+                            <text x="92" y="277" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#b04a52">17%</text>
+                        </svg>
+                    `, [
+                        { id: 'fig3-support', x: 52, y: 32, label: '55% Support' },
+                        { id: 'fig3-blame', x: 70, y: 50, label: '81% Blame Govt.' },
+                        { id: 'fig3-politics', x: 32, y: 69, label: '2027 Race' }
+                    ])}
+                    <p class="font-serif italic text-[11.5px] text-inkMuted text-center mt-3">
+                        Figure 3. Figures come from distinct polls/questions and cannot be summed. Source: Uzan (2026).
+                    </p>
+                `
+            },
+            // ================= PAGE 19 =================
+            {
+                pageNumber: 19,
+                section: 'Chapter 1 • Data',
+                html: `
+                    <h3 class="font-display text-xl font-bold text-[#1f1610] mb-3">The Structural Numbers Behind the Anger</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p><strong>France’s Education Strain (Uzan, 2026):</strong> Fewer than <strong>15%</strong> of school buildings were renovated in the past 10 years. Over <strong>19 million</strong> hours of secondary instruction went untaught in 2023–2024 due to substitute shortages. 2025 PISA scores fell to their lowest point since 2000.</p>
+                        <p><strong>Intergenerational Tension:</strong> Pensions absorb ~<strong>14% of GDP</strong>, and a mid-October report showed <strong>32%</strong> of the Ministry of Education budget routed to pensions—fueling perceptions of unfairness even if accounting rules complicate the figure.</p>
+                        <p><strong>Spain’s Demands (AP, 2026):</strong> Stronger tenant protections, anti-fraud rules, and eviction bans when no replacement housing exists—building on Spain’s 2023 housing law.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 20 =================
+            {
+                pageNumber: 20,
+                section: 'Chapter 1 • Closing',
+                html: `
+                    <div class="p-4 rounded-xl bg-ink/[0.04] border border-ink/15 mb-4 space-y-2.5 text-[12.5px] font-serif">
+                        <p class="font-sans font-bold uppercase tracking-wider text-[10.5px] text-burgundy">Box: Myths and Data</p>
+                        <p><strong>Myth:</strong> “Driven by a handful of professional rioters.”<br><strong>Data:</strong> Hundreds of thousands marched; 55% supported student demands. Riots occurred inside a broader movement.</p>
+                        <p><strong>Myth:</strong> “Purely spontaneous, free of interests.”<br><strong>Data:</strong> Unions, Yellow Vests, and parties quickly entered ahead of the 2027 race.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-burgundy/[0.06] border-l-4 border-burgundy text-[12.5px] font-serif">
+                        <p class="font-sans font-bold uppercase tracking-wider text-[10.5px] text-burgundy mb-1">Relation to the Main Thesis</p>
+                        <p>Covers <strong>Link 1 (Strong)</strong>: 2026 European protest triggers were material (schools, living costs, housing), deliberately setting aside the “single puppet master” explanation before deeper questions begin.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 21 =================
+            {
+                pageNumber: 21,
+                section: 'Chapter 2',
+                html: `
+                    <span class="text-[10.5px] font-sans font-bold uppercase tracking-widest text-burgundy">Chapter 2</span>
+                    <h3 class="font-display text-2xl font-bold text-[#1f1610] leading-snug mt-1 mb-3">Anarchy, Billionaires &amp; Chaos</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p>In April 2009, PayPal co-founder <strong>Peter Thiel</strong> wrote in <em>Cato Unbound</em> that he no longer believed “freedom and democracy are compatible,” urging libertarians to find a way to <em>exit politics</em>—not burn the state down (Thiel, 2009).</p>
+                        <p><strong>Two Meanings of “Anarchy”:</strong> In everyday speech, anarchy means chaos. In political philosophy, anarchism rejects coercive hierarchy while often imagining voluntary order. Almost no billionaire is a philosophical anarchist—their wealth relies on property rights, courts, and contracts.</p>
+                        <p><strong>Empirical Reality:</strong> <strong>Krcmaric et al. (2024)</strong> found over <strong>11%</strong> of Forbes billionaires have held or pursued political office, leaning right and entering politics far more often in autocracies than democracies.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 22 =================
+            {
+                pageNumber: 22,
+                section: 'Chapter 2 • Table 6',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">Reading “4,000×” &amp; Source Limits</h3>
+                    <p class="font-serif text-[12.5px] text-[#33271e] mb-3 leading-relaxed">
+                        <strong>Oxfam (2026a, 2026b)</strong> reports 3,000+ billionaires hold <strong>US$18.3 trillion</strong> and are 4,000× more likely to hold formal office. Check the denominator: just <strong>242 billionaires</strong> held office vs. a global citizen base rate of 0.0009%.
+                    </p>
+                    <table class="book-table mb-3">
+                        <thead><tr><th>Source</th><th>Main Finding</th><th>Limit</th></tr></thead>
+                        <tbody>
+                            <tr><td>Krcmaric et al. (2024)</td><td>&gt;11% held/pursued office</td><td>Formal office only</td></tr>
+                            <tr><td>Oxfam (2026a, 2026b)</td><td>242 in office; 4,000× ratio</td><td>Advocacy agenda</td></tr>
+                            <tr><td>Eurofound (2024)</td><td>No 20-yr cohesion decline</td><td>Early-2020s cutoff</td></tr>
+                            <tr><td>OECD (2024a, 2024b)</td><td>Lobbying &amp; trust risk</td><td>Governance frame</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="font-serif italic text-[11.5px] text-inkMuted">Relation to Thesis (Link 2): Political access is documented; causal impact on street order remains unproven.</p>
+                `
+            },
+            // ================= PAGE 23 =================
+            {
+                pageNumber: 23,
+                section: 'Chapter 3',
+                html: `
+                    <span class="text-[10.5px] font-sans font-bold uppercase tracking-widest text-burgundy">Chapter 3</span>
+                    <h3 class="font-display text-2xl font-bold text-[#1f1610] leading-snug mt-1 mb-3">The Amplification Machine: Southport</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p>On <strong>29 July 2024</strong>, three girls were murdered in Southport, England. Before police could name the under-18 suspect, false claims spread blaming an asylum seeker named “Ali-Al-Shakati.”</p>
+                        <p><strong>Mathematics of a Rumor:</strong> From the first false-name post (16:49) to the official denial (12:12 next day): <strong>19 hours 23 minutes</strong>. From denial to violence (19:47): <strong>7 hours 35 minutes</strong>. Total: ~27 hours.</p>
+                        <p>Analytics firm Logically recorded <strong>30,000 mentions from 18,000 distinct accounts</strong> on X—showing widespread participation, not merely a handful of bots.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 24 =================
+            {
+                pageNumber: 24,
+                section: 'Table 7 • Southport',
+                html: `
+                    <h3 class="font-display text-base font-bold text-[#1f1610] mb-2">Table 7: Southport Timeline (29–30 July 2024)</h3>
+                    <table class="book-table">
+                        <thead><tr><th>Time</th><th>Event</th><th>Scale</th></tr></thead>
+                        <tbody>
+                            <tr><td>29 Jul, 13:07</td><td>Merseyside Police: man detained</td><td>—</td></tr>
+                            <tr><td>29 Jul, 13:49</td><td>Post blames “Muslim immigrant”</td><td>&gt;3.8M views</td></tr>
+                            <tr><td>29 Jul, 16:49</td><td>First false “Ali-Al-Shakati” post</td><td>&gt;1.4M views</td></tr>
+                            <tr><td>29 Jul, 17:25</td><td>Police: 17-year-old from Banks</td><td>—</td></tr>
+                            <tr><td>29 Jul, 17:50</td><td>Fake site Channel3Now amplifies</td><td>Spread widens</td></tr>
+                            <tr><td>29 Jul, 19:18</td><td>Police: suspect born in Cardiff</td><td>—</td></tr>
+                            <tr><td>30 Jul</td><td>False-name post impressions</td><td>~27M views</td></tr>
+                            <tr><td>30 Jul, 12:12</td><td>Police state name is false</td><td>—</td></tr>
+                            <tr><td>30 Jul, 19:40</td><td>Group leaves vigil for mosque</td><td>~70 people</td></tr>
+                            <tr><td>30 Jul, 19:47</td><td>Violence begins at mosque</td><td>7 min later</td></tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            // ================= PAGE 25 =================
+            {
+                pageNumber: 25,
+                section: 'Chapter 3 • Vacuum',
+                html: `
+                    <h3 class="font-display text-xl font-bold text-[#1f1610] mb-2.5">Information Vacuum &amp; Event Comparisons</h3>
+                    <p class="font-serif text-[12.5px] leading-relaxed text-[#33271e] mb-3">
+                        UK minor-identity &amp; contempt-of-court laws slowed disclosure. <strong>Three Obstacles:</strong> Law, Verification, and Speed. <em>Surprising fact:</em> Telegram rumors drew ~<strong>10,000 people</strong> to Waltham Forest to oppose a nationalist protest that never existed.
+                    </p>
+                    <h4 class="font-sans font-bold text-[10.5px] uppercase tracking-wider text-burgundy mb-1.5">Table 8: Southport vs. Dublin (Nov 2023)</h4>
+                    <table class="book-table mb-3">
+                        <thead><tr><th>Dimension</th><th>Southport (2024)</th><th>Dublin (2023)</th></tr></thead>
+                        <tbody>
+                            <tr><td>Trigger</td><td>Murder of 3 girls</td><td>Attack on 3 children</td></tr>
+                            <tr><td>Official gap</td><td>Suspect under 18</td><td>Nationality withheld</td></tr>
+                            <tr><td>Lag</td><td>~27 hours</td><td>Few hours (&lt;45m spread)</td></tr>
+                        </tbody>
+                    </table>
+                    <h4 class="font-sans font-bold text-[10.5px] uppercase tracking-wider text-burgundy mb-1.5">Table 9: Three Events Snapshot</h4>
+                    <table class="book-table">
+                        <thead><tr><th>France 2026</th><th>Spain 2026</th><th>Britain 2024</th></tr></thead>
+                        <tbody>
+                            <tr><td>550k–800k; 3,000 shops looted</td><td>10,000s after decree rejected</td><td>1,804 arrests; 302 police injured</td></tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            // ================= PAGE 26 =================
+            {
+                pageNumber: 26,
+                section: 'Figure 4 • Interactive',
+                html: `
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-[11px] font-sans font-bold uppercase tracking-wider text-burgundy">Figure 4 • Southport Timeline</span>
+                        <span class="text-[10.5px] font-sans px-2 py-0.5 rounded-full bg-gold/25 text-ink font-medium">Click pins 1–3</span>
+                    </div>
+                    ${renderFigureHtml(`
+                        <svg viewBox="0 0 420 315" class="w-full h-full">
+                            <rect width="420" height="315" fill="#f5efe2"/>
+                            <text x="210" y="36" text-anchor="middle" font-family="Playfair Display, serif" font-weight="700" font-size="14" fill="#261e18">Southport: The Rumor Outlived Its Correction</text>
+                            <line x1="48" y1="158" x2="372" y2="158" stroke="#33271e" stroke-width="4" stroke-linecap="round"/>
+
+                            <line x1="56" y1="196" x2="254" y2="196" stroke="#2f5678" stroke-width="2"/>
+                            <text x="155" y="216" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11.5" fill="#2f5678">19 h 23 min lag</text>
+
+                            <line x1="264" y1="196" x2="364" y2="196" stroke="#6e2329" stroke-width="2"/>
+                            <text x="314" y="216" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11.5" fill="#6e2329">7 h 35 min</text>
+
+                            <g class="cursor-pointer" onclick="openHotspot('fig4-rumor')">
+                                <circle cx="56" cy="158" r="12" fill="#6e2329" stroke="#faf6ee" stroke-width="2.5"/>
+                                <text x="56" y="106" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="10.5" fill="#6e2329">16:49, 29 Jul</text>
+                                <text x="56" y="122" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#33271e">False name posted</text>
+                                <text x="56" y="135" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#6e2329">(~27M views)</text>
+                            </g>
+
+                            <g class="cursor-pointer" onclick="openHotspot('fig4-correction')">
+                                <circle cx="258" cy="158" r="12" fill="#2f5678" stroke="#faf6ee" stroke-width="2.5"/>
+                                <text x="258" y="106" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="10.5" fill="#2f5678">12:12, 30 Jul</text>
+                                <text x="258" y="122" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#33271e">Police state</text>
+                                <text x="258" y="135" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#33271e">name is false</text>
+                            </g>
+
+                            <g class="cursor-pointer" onclick="openHotspot('fig4-violence')">
+                                <circle cx="366" cy="158" r="12" fill="#6e2329" stroke="#faf6ee" stroke-width="2.5"/>
+                                <text x="366" y="106" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="10.5" fill="#6e2329">19:47, 30 Jul</text>
+                                <text x="366" y="122" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#33271e">Violence begins</text>
+                                <text x="366" y="135" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#33271e">at mosque</text>
+                            </g>
+                        </svg>
+                    `, [
+                        { id: 'fig4-rumor', x: 13, y: 50, label: 'False Name Post' },
+                        { id: 'fig4-correction', x: 61, y: 50, label: 'Police Denial' },
+                        { id: 'fig4-violence', x: 87, y: 50, label: 'Violence Begins' }
+                    ])}
+                    <p class="font-serif italic text-[11.5px] text-inkMuted text-center mt-3">
+                        Figure 4. Calculated from UK Home Affairs Committee (2025) timeline (accessed 27 Nov 2026).
+                    </p>
+                `
+            },
+            // ================= PAGE 27 =================
+            {
+                pageNumber: 27,
+                section: 'Chapter 4',
+                html: `
+                    <span class="text-[10.5px] font-sans font-bold uppercase tracking-widest text-burgundy">Chapter 4</span>
+                    <h3 class="font-display text-2xl font-bold text-[#1f1610] leading-snug mt-1 mb-3">From Comment to Stage: Elon Musk</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p>On <strong>4 August 2024</strong>, amid UK riots, X owner Elon Musk replied on his platform that <em>“civil war is inevitable.”</em> The UK government called the remark unjustified (Sky News, 2024).</p>
+                        <p>A year later—<strong>13 September 2025</strong>—the form escalated. Speaking via video link to ~<strong>110,000</strong> attendees at London’s “Unite the Kingdom” rally, Musk called for the dissolution of Parliament and told the crowd that violence was coming and they must <em>“fight back or die”</em> (Corbett et al., 2025; Lawless &amp; Doye, 2025). Police reported <strong>26 officers injured</strong>.</p>
+                        <p><strong>Crucial distinction:</strong> Calling for an election is legitimate democratic speech; “fight back or die” carries hazardous ambiguity when spoken by a platform owner with massive reach.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 28 =================
+            {
+                pageNumber: 28,
+                section: 'Table 10 • Musk',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">Table 10: Two Documented Statements</h3>
+                    <table class="book-table mb-4">
+                        <thead><tr><th>Dimension</th><th>August 2024</th><th>September 2025</th></tr></thead>
+                        <tbody>
+                            <tr><td>Form</td><td>Brief X reply</td><td>Video speech on rally stage</td></tr>
+                            <tr><td>Content</td><td>“Civil war is inevitable”</td><td>Dissolve Parliament; “fight back or die”</td></tr>
+                            <tr><td>Context</td><td>Riots in progress</td><td>~110,000 planned London rally</td></tr>
+                            <tr><td>UK Response</td><td>No justification</td><td>“Dangerous &amp; inflammatory”; no sanctions</td></tr>
+                            <tr><td>Organizing?</td><td>No evidence found</td><td>Guest speaker, not organizer</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="p-3.5 rounded-xl bg-ink/[0.04] border border-ink/15 font-serif text-[12.5px] text-inkMuted">
+                        <strong class="text-ink">On the Word “Dangerous”:</strong> A harsh post never absolves violent actors of moral responsibility—yet vast reach magnifies the responsibility to weigh ambiguity.
+                    </div>
+                `
+            },
+            // ================= PAGE 29 =================
+            {
+                pageNumber: 29,
+                section: 'Table 11 • Evaluation',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">Table 11: Four Components (Musk Case)</h3>
+                    <table class="book-table mb-3">
+                        <thead><tr><th>Component</th><th>Summary</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Criticism</strong></td><td>Huge-reach speech warning civil war or violence stirs fragile tension.</td></tr>
+                            <tr><td><strong>Evidence</strong></td><td>4 Aug 2024 reply; 13 Sep 2025 speech; 26 officers injured; owns X.</td></tr>
+                            <tr><td><strong>Strongest Defense</strong></td><td>Election calls are legal speech; no sanctions imposed; violence responsibility rests with perpetrators.</td></tr>
+                            <tr><td><strong>Evaluation</strong></td><td>Documented and risky speech; causal impact on violence not yet proven.</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="font-serif italic text-[11.5px] text-inkMuted">Relation to Thesis (Links 3 &amp; 5): Rhetoric with massive reach is a plausible path, though causality remains unproven.</p>
+                `
+            },
+            // ================= PAGE 30 =================
+            {
+                pageNumber: 30,
+                section: 'DSA Fine & End of Part 1',
+                html: `
+                    <h3 class="font-display text-xl font-bold text-[#1f1610] mb-2.5">Platform Governance: The €120M DSA Fine</h3>
+                    <p class="font-serif text-[13px] leading-relaxed text-[#33271e] mb-4">
+                        On <strong>5 December 2025</strong>, the European Commission fined X <strong>€120 million</strong> under the Digital Services Act—its first non-compliance decision—over paid blue checkmarks, ad transparency, and <strong>obstacles preventing researchers from accessing public data</strong> (European Commission, 2025). Without data access, outsiders cannot audit whether algorithms amplify chaos.
+                    </p>
+                    <div class="p-4 rounded-xl bg-gradient-to-br from-[#3d161a] to-[#261113] text-amber-50 border border-gold/40 shadow-md">
+                        <span class="inline-block text-[10px] font-sans font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-gold/25 text-amber-200 mb-2">End of Part 1 (Pages 1–30)</span>
+                        <h4 class="font-display text-lg font-bold mb-1.5">Continue to Part 2 (Chapters 5–12)</h4>
+                        <p class="font-serif text-[12.5px] text-amber-100/85 leading-relaxed">
+                            Turn the page to enter <strong>Part 2 (Pages 31–60)</strong>: Trump &amp; Jan 6, Pragmatism vs. Impact, Factory Automation &amp; Figures 5–6, Private Bunkers &amp; Figure 7 (Ukraine’s Grid), Exit Options, Columbian Exchange, 2027 Scenarios &amp; Closing Reflections.
+                        </p>
+                    </div>
+                `
+            },
+            // ================= PAGE 31 =================
+            {
+                pageNumber: 31,
+                section: 'Chapter 5',
+                html: `
+                    <span class="text-[10.5px] font-sans font-bold uppercase tracking-widest text-burgundy">Chapter 5</span>
+                    <h3 class="font-display text-2xl font-bold text-[#1f1610] leading-snug mt-1 mb-3">Two Contested Words: Donald Trump &amp; Insurrection</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p>On <strong>6 January 2021</strong>, a mob of Donald Trump supporters stormed the U.S. Capitol while Congress certified Joe Biden’s victory. The Department of Justice recorded <strong>more than 140 police officers assaulted</strong> (CBS News, 2025). Of 1,500+ charged, ~250 were sentenced after trial and over 1,000 pleaded guilty.</p>
+                        <p>The House impeached Trump for “incitement of insurrection” (<strong>232–197</strong>) on 13 January 2021. In the Senate, <strong>57 senators voted guilty</strong> (including 7 Republicans) and <strong>43 not guilty</strong>—falling short of the two-thirds (67-vote) threshold (KQED, 2021).</p>
+                        <p>The House Select Committee (2022) concluded the attack was rooted in an effort to overturn the 2020 election—a finding disputed by some Republican politicians.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 32 =================
+            {
+                pageNumber: 32,
+                section: 'Chapter 5 • Courts & Pardons',
+                html: `
+                    <h3 class="font-display text-xl font-bold text-[#1f1610] mb-3">Trump v. Anderson &amp; the January 2025 Pardons</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p><strong>Supreme Court (4 March 2024):</strong> In December 2023, the Colorado Supreme Court disqualified Trump from its primary ballot under Section 3 of the 14th Amendment. The U.S. Supreme Court unanimously overturned that ruling (<strong>9–0</strong>) in <em>Trump v. Anderson</em>—holding strictly that states lack authority over federal candidates, without issuing a final factual verdict on 6 January.</p>
+                        <p><strong>Mass Pardon (20 January 2025):</strong> On his first day back in office, Trump granted clemency to <strong>~1,500 defendants</strong>—<strong>14 commutations</strong> (including seditious conspiracy convicts), full pardons for the rest, and dismissal of pending cases. The order covered those convicted of assaulting police (AP, 2025; CBS News, 2025).</p>
+                        <p>Trump called the defendants “hostages,” while injured officers warned the pardons erased accountability for attacks on law enforcement.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 33 =================
+            {
+                pageNumber: 33,
+                section: 'Table 12 • Legal Timeline',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">Table 12: Legal &amp; Political Timeline</h3>
+                    <table class="book-table mb-4">
+                        <thead><tr><th>Event</th><th>Date</th><th>Notes</th></tr></thead>
+                        <tbody>
+                            <tr><td>Capitol Attack</td><td>6 Jan 2021</td><td>140+ police officers assaulted (DOJ)</td></tr>
+                            <tr><td>House Impeachment</td><td>13 Jan 2021</td><td>Incitement of insurrection; <strong>232–197</strong></td></tr>
+                            <tr><td>Senate Vote</td><td>13 Feb 2021</td><td><strong>57–43</strong> guilty; 67-vote threshold missed</td></tr>
+                            <tr><td>Colorado Ruling</td><td>Dec 2023</td><td>Disqualified Trump from primary ballot</td></tr>
+                            <tr><td><em>Trump v. Anderson</em></td><td>4 Mar 2024</td><td>Reversed <strong>9–0</strong>; state authority limit</td></tr>
+                            <tr><td>Mass Pardon</td><td>20 Jan 2025</td><td>~1,500 pardons; 14 commutations</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="p-3.5 rounded-xl bg-burgundy/[0.06] border-l-4 border-burgundy font-serif text-[12.5px] text-[#3a2a1e]">
+                        <strong>Key Distinction:</strong> The aim of the attack was to <em>change who holds the state</em>, not to abolish the state. The pardons tested law-enforcement norms rather than anarchist theory.
+                    </div>
+                `
+            },
+            // ================= PAGE 34 =================
+            {
+                pageNumber: 34,
+                section: 'Table 13 • Trump Case',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">Table 13: Four Components (Trump Case)</h3>
+                    <table class="book-table mb-4">
+                        <thead><tr><th>Component</th><th>Summary</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Criticism</strong></td><td>Violent attack on peaceful transfer of power; mass pardon of police attackers erases accountability.</td></tr>
+                            <tr><td><strong>Documented Evidence</strong></td><td>140+ police assaulted; 2022 House report; 57–43 Senate vote; 9–0 SCOTUS ruling; ~1,500 pardons.</td></tr>
+                            <tr><td><strong>Strongest Defense</strong></td><td>Pardon is a constitutional power; many nonviolent minor offenses seen as over-sentenced; Senate did not convict; SCOTUS reversed Colorado 9–0.</td></tr>
+                            <tr><td><strong>Evaluation</strong></td><td>Defense is strong on presidential authority and nonviolent cases, weaker regarding violent police attackers. “Insurrection” remains legally unclosed.</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="font-serif italic text-[11.5px] text-inkMuted">Relation to Thesis (Link 5): Tests rhetoric, violence, and law-enforcement norms rather than billionaire wealth directly.</p>
+                `
+            },
+            // ================= PAGE 35 =================
+            {
+                pageNumber: 35,
+                section: 'Chapter 6',
+                html: `
+                    <span class="text-[10.5px] font-sans font-bold uppercase tracking-widest text-burgundy">Chapter 6</span>
+                    <h3 class="font-display text-2xl font-bold text-[#1f1610] leading-snug mt-1 mb-3">Pragmatic, Not Extreme? Testing a Label</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p>Here, <strong>“pragmatic”</strong> is not moral praise. It describes an actor who pursues concrete goals—power, influence, profit—through existing institutions, adjusting strategy as incentives shift. Its opposite is <strong>ideological</strong> commitment to doctrine even at personal cost.</p>
+                        <p><strong>Case for Pragmatic:</strong> Neither seeks to dissolve the state. Trump held the presidency; Musk relies on contracts, regulations, and markets. Calling for UK elections uses democratic language.</p>
+                        <p><strong>Case Against:</strong> Escalating from a reply to “fight back or die” before 110,000, and pardoning police attackers, goes well beyond routine calculation—risking the use of “pragmatic” to excuse impact.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 36 =================
+            {
+                pageNumber: 36,
+                section: 'Table 14 • Evidence Matrix',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">Table 14: Evidence Matrix (Musk &amp; Trump)</h3>
+                    <table class="book-table mb-4">
+                        <thead><tr><th>Dimension</th><th>Musk</th><th>Trump</th></tr></thead>
+                        <tbody>
+                            <tr><td>Harsh speech</td><td>Yes: 2024 &amp; 2025</td><td>Yes: 2022 House report</td></tr>
+                            <tr><td>Organizing violence?</td><td>Not found in sources</td><td>Disputed direct role</td></tr>
+                            <tr><td>Aim toward state</td><td>Replace govt. via election</td><td>Seize &amp; hold the state</td></tr>
+                            <tr><td>Response to violence</td><td>Calls to “fight back”</td><td>Pardons police attackers</td></tr>
+                            <tr><td>Institutional reply</td><td>Condemned; no sanctions</td><td>Impeached; 9–0 SCOTUS</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="p-3.5 rounded-xl bg-ink/[0.04] border border-ink/15 font-serif text-[12px] text-[#33271e]">
+                        <strong>Four Diagnostic Questions:</strong> (1) Control or destroy institutions? (2) Rhetoric linked to organized action? (3) Shifts with incentives? (4) Impact exceeds intent? <em>For both, #1 leans pragmatic and #4 is clearly “yes” in potential impact.</em>
+                    </div>
+                `
+            },
+            // ================= PAGE 37 =================
+            {
+                pageNumber: 37,
+                section: 'Table 15 • Rubric',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">Table 15: Evidence Level Rubric</h3>
+                    <p class="font-serif text-[12px] text-inkMuted mb-2.5">Categories: <strong>Strong</strong> (multiple independent/primary), <strong>Moderate</strong> (single credible), <strong>Weak</strong> (advocacy/interpretation), <strong>No evidence found</strong>.</p>
+                    <table class="book-table">
+                        <thead><tr><th>Claim</th><th>Evidence Level / Basis</th></tr></thead>
+                        <tbody>
+                            <tr><td>Musk owns X and speaks on it</td><td><strong>Strong</strong> (Sky News, AP)</td></tr>
+                            <tr><td>Musk called to dissolve Parliament</td><td><strong>Strong</strong> (AP, PA Media)</td></tr>
+                            <tr><td>Musk funded/organized UK riots</td><td><em>No evidence found</em> (UK HAC)</td></tr>
+                            <tr><td>Musk’s words caused 13 Sep clashes</td><td><em>Causality untested</em> (26 hurt)</td></tr>
+                            <tr><td>Trump pardoned ~1,500 Jan 6 defendants</td><td><strong>Strong</strong> (CBS, AP)</td></tr>
+                            <tr><td>Musk or Trump is an anarchist</td><td><em>Weak / Contradicted</em> (statist)</td></tr>
+                            <tr><td>Extreme wealth weakens order systematically</td><td><em>No causal study yet</em> (Oxfam, OECD)</td></tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            // ================= PAGE 38 =================
+            {
+                pageNumber: 38,
+                section: 'Table 16 • Two Axes',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">Table 16: Motivation vs. Institutional Impact</h3>
+                    <table class="book-table mb-4">
+                        <thead><tr><th>Orientation</th><th>Low Institutional Impact</th><th>High Institutional Impact</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Pragmatic</strong></td>
+                                <td>Transactional actor operating within prevailing norms</td>
+                                <td class="bg-burgundy/[0.08]"><strong>Book’s Working Hypothesis:</strong> Transactional actor whose actions shift public norms</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Ideological</strong></td>
+                                <td>Doctrine supporter without means</td>
+                                <td>Doctrine follower with great means</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="p-4 rounded-xl bg-burgundy/[0.06] border-l-4 border-burgundy font-serif text-[13px] text-[#3a2a1e] leading-relaxed">
+                        <strong>Core Formulation:</strong> <em>“Pragmatic in aims, not low in impact.”</em> Threats to order do not always come from actors trying to destroy it; they can come from pragmatists willing to tolerate chaos as a bargaining tool.
+                    </div>
+                `
+            },
+            // ================= PAGE 39 =================
+            {
+                pageNumber: 39,
+                section: 'Chapter 7',
+                html: `
+                    <span class="text-[10.5px] font-sans font-bold uppercase tracking-widest text-burgundy">Chapter 7</span>
+                    <h3 class="font-display text-2xl font-bold text-[#1f1610] leading-snug mt-1 mb-3">When the Lights Go Out: Automation</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p>At the foot of Mount Fuji, Japan, <strong>FANUC</strong> builds ~50 robots per 24-hour shift without supervision, running up to 30 consecutive days without humans on the floor (Roboflow, 2026). The industry calls this a <strong>“lights-out” factory</strong>.</p>
+                        <p><strong>Crucial Irony:</strong> “Lights-out” means <em>without humans on site</em>—not without electricity. Fully human-free factories remain rare; most are hybrid cells requiring maintenance, setup, and remote oversight.</p>
+                        <p>According to the <strong>International Federation of Robotics (2025)</strong>, <strong>542,000 new industrial robots</strong> were installed worldwide in 2024—more than double a decade earlier—bringing the global operating stock to ~<strong>4.66 million units</strong>.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 40 =================
+            {
+                pageNumber: 40,
+                section: 'Table 17 • Resilience',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">Table 17: Four Technical Layers of Factory Resilience</h3>
+                    <table class="book-table mb-4">
+                        <thead><tr><th>Layer</th><th>Function</th><th>Evidence &amp; Limits</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>1. Power Backup</strong><br>(UPS, generators, batteries)</td><td>Bridges grid outages seconds to days</td><td>Depends on fuel supply chains (IEA, 2026a)</td></tr>
+                            <tr><td><strong>2. Microgrid</strong></td><td>Operates facility in “island mode”</td><td>Avg. <strong>US$2–5M per MW</strong> (U.S. DOE, 2024)</td></tr>
+                            <tr><td><strong>3. OT / Control Systems</strong><br>(PLC, SCADA)</td><td>Runs &amp; supervises machines automatically</td><td>Cyber entry points; needs segmentation (NIST, 2023)</td></tr>
+                            <tr><td><strong>4. Business Continuity</strong></td><td>Plans backup data, production &amp; suppliers</td><td><strong>ISO 22301</strong> standard; still needs markets</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="font-serif italic text-[12px] text-inkMuted">An automated factory can technically keep running in a dark city—but it still depends on customers, fuel, spare parts, and enforceable contracts.</p>
+                `
+            },
+            // ================= PAGE 41 =================
+            {
+                pageNumber: 41,
+                section: 'Figure 5 • Interactive',
+                html: `
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-sans font-bold uppercase tracking-wider text-burgundy">Figure 5 • Robot Installations (2024)</span>
+                        <span class="text-[10.5px] font-sans px-2 py-0.5 rounded-full bg-gold/25 text-ink font-medium">Click pins 1–3</span>
+                    </div>
+                    ${renderFigureHtml(`
+                        <svg viewBox="0 0 420 315" class="w-full h-full">
+                            <rect width="420" height="315" fill="#f5efe2"/>
+                            <text x="210" y="24" text-anchor="middle" font-family="Playfair Display, serif" font-weight="700" font-size="13" fill="#261e18">New Industrial Robots Installed, 2024 (Units)</text>
+                            <g font-family="Inter, sans-serif" font-size="9.5" fill="#261e18">
+                                <text x="86" y="47" text-anchor="end" font-weight="700">China</text>
+                                <rect x="92" y="37" width="265" height="14" rx="2" fill="#6e2329" class="cursor-pointer" onclick="openHotspot('fig5-china')"/>
+                                <text x="362" y="48" font-weight="700" fill="#6e2329">295,000</text>
+
+                                <text x="86" y="70" text-anchor="end">Japan</text>
+                                <rect x="92" y="60" width="40" height="14" rx="2" fill="#2f5678" class="cursor-pointer" onclick="openHotspot('fig5-top6')"/>
+                                <text x="137" y="71">44,500</text>
+
+                                <text x="86" y="93" text-anchor="end">United States</text>
+                                <rect x="92" y="83" width="31" height="14" rx="2" fill="#2f5678"/>
+                                <text x="128" y="94">34,200</text>
+
+                                <text x="86" y="116" text-anchor="end">South Korea</text>
+                                <rect x="92" y="106" width="28" height="14" rx="2" fill="#2f5678"/>
+                                <text x="125" y="117">30,600</text>
+
+                                <text x="86" y="139" text-anchor="end">Germany</text>
+                                <rect x="92" y="129" width="24" height="14" rx="2" fill="#2f5678"/>
+                                <text x="121" y="140">26,982</text>
+
+                                <text x="86" y="162" text-anchor="end">India</text>
+                                <rect x="92" y="152" width="10" height="14" rx="2" fill="#3a6b94"/>
+                                <text x="107" y="163">9,100</text>
+
+                                <text x="86" y="185" text-anchor="end">Italy</text>
+                                <rect x="92" y="175" width="9" height="14" rx="2" fill="#527ca1" class="cursor-pointer" onclick="openHotspot('fig5-europe')"/>
+                                <text x="106" y="186">8,783</text>
+
+                                <text x="86" y="208" text-anchor="end">Mexico</text>
+                                <rect x="92" y="198" width="6" height="14" rx="2" fill="#527ca1"/>
+                                <text x="103" y="209">5,600</text>
+
+                                <text x="86" y="231" text-anchor="end">Spain</text>
+                                <rect x="92" y="221" width="5.5" height="14" rx="2" fill="#527ca1"/>
+                                <text x="103" y="232">5,100</text>
+
+                                <text x="86" y="254" text-anchor="end">France</text>
+                                <rect x="92" y="244" width="5" height="14" rx="2" fill="#8b3138"/>
+                                <text x="103" y="255">4,900</text>
+
+                                <text x="86" y="277" text-anchor="end">UK</text>
+                                <rect x="92" y="267" width="3" height="14" rx="2" fill="#8b3138"/>
+                                <text x="101" y="278">2,500</text>
+                            </g>
+                        </svg>
+                    `, [
+                        { id: 'fig5-china', x: 75, y: 14, label: 'China (295k)' },
+                        { id: 'fig5-top6', x: 40, y: 31, label: 'Top 6 (81%)' },
+                        { id: 'fig5-europe', x: 35, y: 78, label: 'Old World Drop' }
+                    ])}
+                    <p class="font-serif italic text-[11px] text-inkMuted text-center mt-2">
+                        Figure 5. Top economies accounted for ~81% of 542,000 new units. Source: IFR (2025).
+                    </p>
+                `
+            },
+            // ================= PAGE 42 =================
+            {
+                pageNumber: 42,
+                section: 'Figure 6 • Interactive',
+                html: `
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-[11px] font-sans font-bold uppercase tracking-wider text-burgundy">Figure 6 • Regional Share (2024)</span>
+                        <span class="text-[10.5px] font-sans px-2 py-0.5 rounded-full bg-gold/25 text-ink font-medium">Click pins 1–3</span>
+                    </div>
+                    ${renderFigureHtml(`
+                        <svg viewBox="0 0 420 315" class="w-full h-full">
+                            <rect width="420" height="315" fill="#f5efe2"/>
+                            <text x="210" y="38" text-anchor="middle" font-family="Playfair Display, serif" font-weight="700" font-size="14" fill="#261e18">Who Installs Robots? (Share by Region, 2024)</text>
+
+                            <text x="36" y="92" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#261e18">Asia</text>
+                            <rect x="36" y="102" width="320" height="32" rx="6" fill="#e5dcc9"/>
+                            <g class="cursor-pointer" onclick="openHotspot('fig6-asia')">
+                                <rect x="36" y="102" width="237" height="32" rx="6" fill="#6e2329"/>
+                                <text x="282" y="123" font-family="Inter, sans-serif" font-weight="700" font-size="13" fill="#6e2329">74%</text>
+                            </g>
+
+                            <text x="36" y="166" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#261e18">Europe</text>
+                            <rect x="36" y="176" width="320" height="32" rx="6" fill="#e5dcc9"/>
+                            <g class="cursor-pointer" onclick="openHotspot('fig6-europe')">
+                                <rect x="36" y="176" width="52" height="32" rx="6" fill="#2f5678"/>
+                                <text x="97" y="197" font-family="Inter, sans-serif" font-weight="700" font-size="13" fill="#2f5678">16%</text>
+                            </g>
+
+                            <text x="36" y="240" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#261e18">Americas</text>
+                            <rect x="36" y="250" width="320" height="32" rx="6" fill="#e5dcc9"/>
+                            <g class="cursor-pointer" onclick="openHotspot('fig6-americas')">
+                                <rect x="36" y="250" width="29" height="32" rx="6" fill="#527ca1"/>
+                                <text x="74" y="271" font-family="Inter, sans-serif" font-weight="700" font-size="13" fill="#527ca1">9%</text>
+                            </g>
+                        </svg>
+                    `, [
+                        { id: 'fig6-asia', x: 64, y: 37, label: 'Asia (74%)' },
+                        { id: 'fig6-europe', x: 24, y: 61, label: 'Europe (16%)' },
+                        { id: 'fig6-americas', x: 18, y: 84, label: 'Americas (9%)' }
+                    ])}
+                    <p class="font-serif italic text-[11.5px] text-inkMuted text-center mt-3">
+                        Figure 6. Share of new robot installations by region, 2024. Source: IFR (2025).
+                    </p>
+                `
+            },
+            // ================= PAGE 43 =================
+            {
+                pageNumber: 43,
+                section: 'Chapter 7 • Jobs & Wages',
+                html: `
+                    <h3 class="font-display text-xl font-bold text-[#1f1610] mb-3">Jobs Created, Displaced &amp; Bargaining Power</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p><strong>WEF Future of Jobs 2025:</strong> Surveying 1,000+ employers, WEF projects that by 2030, <strong>170 million jobs</strong> will be created (+14%), <strong>92 million displaced</strong> (−8%), yielding a net increase of <strong>+78 million jobs</strong> (+7%). However, robotics and autonomous systems are the largest net job displacer (−5 million net).</p>
+                        <p><strong>Acemoglu &amp; Restrepo (2020):</strong> Studying U.S. local labor markets, one additional robot per 1,000 workers lowers the employment-to-population ratio by <strong>0.2 percentage points</strong> and wages by <strong>0.42%</strong>.</p>
+                        <p>That evidence is indirect for strike bargaining power—yet historically, factories needing fewer workers on the floor weaken labor’s strongest card.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 44 =================
+            {
+                pageNumber: 44,
+                section: 'Chapter 7 • Closing',
+                html: `
+                    <div class="p-4 rounded-xl bg-burgundy/[0.06] border-l-4 border-burgundy mb-4 font-serif text-[13px] text-[#3a2a1e] leading-relaxed">
+                        <p class="font-sans font-bold uppercase tracking-wider text-[10.5px] text-burgundy mb-1.5">Illusion of Immunity</p>
+                        “What appears is not absolute immunity, but an illusion of immunity convincing enough to influence the way a person makes decisions: when power makes someone believe they no longer depend on anyone.”
+                    </div>
+                    <div class="p-4 rounded-xl bg-ink/[0.04] border border-ink/15 font-serif text-[12.5px] space-y-2">
+                        <p class="font-sans font-bold uppercase tracking-wider text-[10.5px] text-burgundy">Relation to the Main Thesis</p>
+                        <p>Covers <strong>Link 6 (Moderate)</strong>: Private technical survival capacity (power backup, microgrids, OT automation) is real and well-documented. Whether it reduces interest in shared public order (Link 7) is tested next in Chapters 8 and 9.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 45 =================
+            {
+                pageNumber: 45,
+                section: 'Chapter 8',
+                html: `
+                    <span class="text-[10.5px] font-sans font-bold uppercase tracking-widest text-burgundy">Chapter 8</span>
+                    <h3 class="font-display text-2xl font-bold text-[#1f1610] leading-snug mt-1 mb-3">Private Fortresses: Bunkers &amp; Safety</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p><strong>Koolau Ranch (Kauai, Hawaii):</strong> <em>Wired</em> (2023) reported an underground shelter of ~<strong>5,000 sq ft</strong>. Owner Mark Zuckerberg rejected the “doomsday bunker” label, calling it basically like a house basement (Business Insider, 2026).</p>
+                        <p><strong>Reid Hoffman (2017):</strong> The LinkedIn founder told <em>The New Yorker</em> he estimated over half of Silicon Valley billionaires bought “apocalypse insurance”—an insider impression, not a formal survey.</p>
+                        <p><strong>Douglas Rushkoff (2022):</strong> In <em>Survival of the Richest</em>, billionaires asked him how to maintain authority over private guards after “the event” if money lost value—exposing the limit of wealth without social order.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 46 =================
+            {
+                pageNumber: 46,
+                section: 'Table 18 • Evidence',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">Table 18: Four Types of Evidence</h3>
+                    <table class="book-table mb-4">
+                        <thead><tr><th>Source</th><th>Claim / Impression</th><th>Limit</th></tr></thead>
+                        <tbody>
+                            <tr><td>Hoffman (2017)</td><td>&gt;50% have “apocalypse insurance”</td><td>Insider impression, not survey</td></tr>
+                            <tr><td><em>Wired</em> (2023)</td><td>5,000 sq ft shelter at Koolau Ranch</td><td>Zuckerberg disputes “bunker” label</td></tr>
+                            <tr><td>Rushkoff (2022)</td><td>Billionaires ask about guard loyalty</td><td>Author’s experience &amp; reading</td></tr>
+                            <tr><td>Guinness et al. (2024)</td><td>Projects resemble “new feudalism”</td><td>Critical analysis, not data</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="p-3.5 rounded-xl bg-ink/[0.04] border border-ink/15 font-serif text-[12.5px] text-inkMuted">
+                        <strong class="text-ink">The Core Tension:</strong> Buying protection is rational individually. Collectively, exiting shared systems alters the incentives of those with the most resources to maintain them.
+                    </div>
+                `
+            },
+            // ================= PAGE 47 =================
+            {
+                pageNumber: 47,
+                section: 'Figure 7 • Interactive',
+                html: `
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-[11px] font-sans font-bold uppercase tracking-wider text-burgundy">Figure 7 • Ukraine Grid (Jan 2026)</span>
+                        <span class="text-[10.5px] font-sans px-2 py-0.5 rounded-full bg-gold/25 text-ink font-medium">Click pins 1–3</span>
+                    </div>
+                    ${renderFigureHtml(`
+                        <svg viewBox="0 0 420 315" class="w-full h-full">
+                            <rect width="420" height="315" fill="#f5efe2"/>
+                            <text x="210" y="34" text-anchor="middle" font-family="Playfair Display, serif" font-weight="700" font-size="14" fill="#261e18">Ukraine, mid-January 2026 (Gigawatts)</text>
+
+                            <line x1="65" y1="255" x2="355" y2="255" stroke="#7a5e42" stroke-width="1.5"/>
+                            <text x="56" y="259" text-anchor="end" font-family="Inter, sans-serif" font-size="9.5" fill="#59483b">0 GW</text>
+                            <text x="56" y="162" text-anchor="end" font-family="Inter, sans-serif" font-size="9.5" fill="#59483b">10 GW</text>
+                            <text x="56" y="68" text-anchor="end" font-family="Inter, sans-serif" font-size="9.5" fill="#59483b">20 GW</text>
+
+                            <g class="cursor-pointer" onclick="openHotspot('fig7-demand')">
+                                <rect x="95" y="84" width="90" height="171" rx="6" fill="#6e2329"/>
+                                <text x="140" y="75" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13" fill="#6e2329">18 GW</text>
+                                <text x="140" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="10.5" fill="#261e18">Electricity Demand</text>
+                            </g>
+
+                            <g class="cursor-pointer" onclick="openHotspot('fig7-capacity')">
+                                <rect x="235" y="150" width="90" height="105" rx="6" fill="#2f5678"/>
+                                <text x="280" y="141" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13" fill="#2f5678">~11 GW</text>
+                                <text x="280" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="10.5" fill="#261e18">System Capacity</text>
+                            </g>
+
+                            <g class="cursor-pointer" onclick="openHotspot('fig7-deficit')">
+                                <line x1="342" y1="84" x2="342" y2="150" stroke="#c89b45" stroke-width="3"/>
+                                <line x1="334" y1="84" x2="350" y2="84" stroke="#c89b45" stroke-width="2"/>
+                                <line x1="334" y1="150" x2="350" y2="150" stroke="#c89b45" stroke-width="2"/>
+                                <text x="358" y="113" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#8a641d">7 GW</text>
+                                <text x="358" y="127" font-family="Inter, sans-serif" font-size="10" fill="#8a641d">deficit</text>
+                            </g>
+                        </svg>
+                    `, [
+                        { id: 'fig7-demand', x: 33, y: 48, label: '18 GW Demand' },
+                        { id: 'fig7-capacity', x: 67, y: 60, label: '~11 GW Capacity' },
+                        { id: 'fig7-deficit', x: 82, y: 37, label: '7 GW Deficit' }
+                    ])}
+                    <p class="font-serif italic text-[11.5px] text-inkMuted text-center mt-3">
+                        Figure 7. Ukraine winter grid gap. Source: IEA (2026a). Industrial load was cut first during shortages.
+                    </p>
+                `
+            },
+            // ================= PAGE 48 =================
+            {
+                pageNumber: 48,
+                section: 'Tables 19 & 20',
+                html: `
+                    <h3 class="font-display text-base font-bold text-[#1f1610] mb-1.5">Table 19: Facts vs. Speculation</h3>
+                    <table class="book-table mb-3.5">
+                        <thead><tr><th>Topic</th><th>Documented Facts</th><th>Interpretation / Limit</th></tr></thead>
+                        <tbody>
+                            <tr><td>Preparations</td><td>5,000 sq ft shelter; insider impressions</td><td>“Collapse prep” vs. basement</td></tr>
+                            <tr><td>Energy costs</td><td>Microgrid $2–5M/MW; 6–9 mo lead time</td><td>Owners are not “immune”</td></tr>
+                            <tr><td>Priority</td><td>Ukraine cut industrial load first</td><td>Not guaranteed everywhere</td></tr>
+                        </tbody>
+                    </table>
+                    <h3 class="font-display text-base font-bold text-[#1f1610] mb-1.5">Table 20: Three Layers of Dependence</h3>
+                    <table class="book-table">
+                        <thead><tr><th>Layer</th><th>Private Purchase?</th><th>Limit</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>1. Energy</strong></td><td>Partly (generators, storage)</td><td>Island-mode gear is rare &amp; slow</td></tr>
+                            <tr><td><strong>2. Supply Chain</strong></td><td>Partly (stockpiling)</td><td>Geopolitics &amp; trade disruptions</td></tr>
+                            <tr><td><strong>3. Markets, Law &amp; Legitimacy</strong></td><td><strong>No — Collective</strong></td><td>Wealth relies on public trust &amp; order</td></tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            // ================= PAGE 49 =================
+            {
+                pageNumber: 49,
+                section: 'Chapter 9',
+                html: `
+                    <span class="text-[10.5px] font-sans font-bold uppercase tracking-widest text-burgundy">Chapter 9</span>
+                    <h3 class="font-display text-2xl font-bold text-[#1f1610] leading-snug mt-1 mb-3">Who Can Leave? A Map of Exit Options</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p>Economist <strong>Albert Hirschman (1970)</strong> showed that people respond to deteriorating institutions in three ways: <strong>Exit</strong> (leave), <strong>Voice</strong> (protest/speak up), and <strong>Loyalty</strong> (stay and defend).</p>
+                        <p><strong>Protest is Voice.</strong> Those who most often march in Paris and Madrid—students and evicted elderly tenants—cannot easily move cities or buy private alternatives. People with an exit tend to use it; people without one must speak loudly.</p>
+                        <p><strong>Able to stay vs. Able to leave:</strong> Backup power meets basic needs in place; second homes and capital abroad enable leaving entirely. Unequal exit capacity weakens shared incentives to repair institutions.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 50 =================
+            {
+                pageNumber: 50,
+                section: 'Table 21 • Exit Map',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">Table 21: Map of Exit Options (Illustrative)</h3>
+                    <p class="font-serif text-[11.5px] text-inkMuted mb-2.5">Author’s illustrative assessment (not survey data).</p>
+                    <table class="book-table mb-4">
+                        <thead><tr><th>Group</th><th>Energy</th><th>Security</th><th>Relocation</th><th>Info</th><th>Formal Voice</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Large capital owners</strong></td><td>High</td><td>High</td><td>High</td><td>High</td><td>High</td></tr>
+                            <tr><td>Mid-sized owners</td><td>Med</td><td>Med</td><td>Med</td><td>Med</td><td>Med</td></tr>
+                            <tr><td>Factory workers</td><td>Low</td><td>Low</td><td>Low</td><td>Med</td><td>Med</td></tr>
+                            <tr><td>Urban tenants</td><td>Low</td><td>Low</td><td>Low</td><td>Med</td><td>Low</td></tr>
+                            <tr><td>Students</td><td>Low</td><td>Low</td><td>Very low</td><td>High*</td><td>Very low</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="font-serif text-[12px] text-[#33271e]">*High online access. Note the missing column: <strong>Legitimacy</strong>—which depends on the trust of the many and cannot be bought privately.</p>
+                `
+            },
+            // ================= PAGE 51 =================
+            {
+                pageNumber: 51,
+                section: 'Chapter 9 • Resilience',
+                html: `
+                    <h3 class="font-display text-xl font-bold text-[#1f1610] mb-3">Ukraine’s Lesson: Resilience as a Public Good</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p>When Ukraine faced a 7 GW winter deficit, <strong>industrial load was cut first</strong> (IEA, 2026b). Rationing followed public priority rather than who could pay the most. Public resilience—distributed generation, European imports, strategic stockpiles—kept core society functioning.</p>
+                        <p><strong>Three Policy Directions:</strong></p>
+                        <ul class="list-disc list-inside space-y-1.5 text-[13px]">
+                            <li>Invest in public decentralized grids and equipment reserves.</li>
+                            <li>Answer material protest triggers directly: schools, housing, jobs.</li>
+                            <li>Speed up verified official communication so rumors cannot lead by 20 hours.</li>
+                        </ul>
+                    </div>
+                `
+            },
+            // ================= PAGE 52 =================
+            {
+                pageNumber: 52,
+                section: 'Chapter 9 • Loyalty',
+                html: `
+                    <div class="p-4 rounded-xl bg-ink/[0.04] border border-ink/15 font-serif text-[13px] leading-relaxed space-y-3 mb-4">
+                        <p><strong>Thinning Loyalty:</strong> Oxfam (2026a) cites World Values Survey data across 66 countries finding nearly half of respondents believe rich people often buy elections. True or not, that perception erodes <em>loyalty</em>—turning voice into street protest and making exit more tempting for those who can afford it.</p>
+                        <p>Three things stay distinct: the <strong>ability</strong> to leave, the <strong>choice</strong> to leave, and the <strong>motivation</strong> to stay.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-burgundy/[0.06] border-l-4 border-burgundy font-serif italic text-[13px] text-[#3a2a1e]">
+                        “Before judging anger overflowing in the streets, ask one question: what choices are actually still available to them?”
+                    </div>
+                `
+            },
+            // ================= PAGE 53 =================
+            {
+                pageNumber: 53,
+                section: 'Chapter 10',
+                html: `
+                    <span class="text-[10.5px] font-sans font-bold uppercase tracking-widest text-burgundy">Chapter 10</span>
+                    <h3 class="font-display text-2xl font-bold text-[#1f1610] leading-snug mt-1 mb-3">Old World, New World: Columbian Exchange</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p>After 1492, the <strong>Columbian Exchange</strong> moved crops (potatoes, maize, cassava), animals, diseases, and people between hemispheres (<strong>Nunn &amp; Qian, 2010</strong>). It was profoundly <strong>asymmetrical</strong>: Europe gained strengthening crops while Indigenous American populations suffered devastating disease.</p>
+                        <p><strong>De Zwart &amp; van Zanden (2018)</strong> show early globalization (1500–1800) produced unequal outcomes shaped by local institutions and bargaining power. <strong>Acemoglu, Johnson &amp; Robinson (2001)</strong> argue colonial institutions persisted for centuries, separating extractive from inclusive systems.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 54 =================
+            {
+                pageNumber: 54,
+                section: 'Tables 22 & 23',
+                html: `
+                    <h3 class="font-display text-base font-bold text-[#1f1610] mb-1.5">Table 22: Three Elements Today</h3>
+                    <table class="book-table mb-3">
+                        <thead><tr><th>Element</th><th>Role</th><th>Examples</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Old World</strong></td><td>Inherited institutions</td><td>French schools, Spanish housing</td></tr>
+                            <tr><td><strong>New World</strong></td><td>Tech &amp; capital shifts</td><td>X platform, robots, microgrids</td></tr>
+                            <tr><td><strong>Modern World</strong></td><td>New power balance</td><td>DSA fine, private fortresses</td></tr>
+                        </tbody>
+                    </table>
+                    <h3 class="font-display text-base font-bold text-[#1f1610] mb-1.5">Table 23: Four Dimensions of Asymmetry</h3>
+                    <table class="book-table">
+                        <thead><tr><th>Dimension</th><th>1492 Exchange</th><th>Today (Analogy)</th></tr></thead>
+                        <tbody>
+                            <tr><td>Shock carrier</td><td>Diseases, crops</td><td>Platforms, automation, capital</td></tr>
+                            <tr><td>Term setter</td><td>Trade/shipping powers</td><td>Platform &amp; capital owners</td></tr>
+                            <tr><td>Institutions</td><td>Differed by region</td><td>Differ by country &amp; policy</td></tr>
+                            <tr><td>Affected voice</td><td>Almost none</td><td>Protest, elections, media</td></tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            // ================= PAGE 55 =================
+            {
+                pageNumber: 55,
+                section: 'Chapter 11',
+                html: `
+                    <span class="text-[10.5px] font-sans font-bold uppercase tracking-widest text-burgundy">Chapter 11</span>
+                    <h3 class="font-display text-2xl font-bold text-[#1f1610] leading-snug mt-1 mb-3">Three Scenarios toward 2027</h3>
+                    <p class="font-serif text-[12px] italic text-inkMuted mb-3">A falsifiable thought exercise—not predictions—looking ahead to the April 2027 French presidential election.</p>
+                    <table class="book-table">
+                        <thead><tr><th>Table 24: Scenario</th><th>Observable Signals</th><th>Data Source</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>A. De-escalation</strong></td><td>Housing package passes; teachers hired; arrests decline</td><td>Parliaments, ministries, news agencies</td></tr>
+                            <tr><td><strong>B. Polarization</strong></td><td>Recurring waves; Le Pen / Mélenchon lead; mutual blame</td><td>Polls, police enforcement data</td></tr>
+                            <tr><td><strong>C. Digital Fragmentation</strong></td><td>Rumor-to-correction gap widens; chained local incidents</td><td>Committees, DSA regulators, analysts</td></tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            // ================= PAGE 56 =================
+            {
+                pageNumber: 56,
+                section: 'Table 25 • Indicators',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">Table 25: Measurable Indicators &amp; Conditions</h3>
+                    <table class="book-table mb-4">
+                        <thead><tr><th>Scenario</th><th>Supported If</th><th>Fails If</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>A. De-escalation</strong></td><td>Arrests fall 2 straight months &amp; policy enacted</td><td>New wave with 17 Oct–scale violence</td></tr>
+                            <tr><td><strong>B. Polarization</strong></td><td>Two-pole leaders stay ahead &amp; protests recur</td><td>Centrist candidate consistently overtakes</td></tr>
+                            <tr><td><strong>C. Digital Frag.</strong></td><td>Correction gap lengthens &amp; chained incidents rise</td><td>Official denials reach public within hours</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="p-3.5 rounded-xl bg-gold/15 border border-gold/35 font-serif text-[12px] text-[#33271e]">
+                        <strong>How to Test This Book:</strong> Re-check Table 24 after France’s April 2027 first round. Billionaires’ roles are not fixed—they can fund public resilience and open platform transparency, or deepen exit.
+                    </div>
+                `
+            },
+            // ================= PAGE 57 =================
+            {
+                pageNumber: 57,
+                section: 'Chapter 12',
+                html: `
+                    <span class="text-[10.5px] font-sans font-bold uppercase tracking-widest text-burgundy">Chapter 12</span>
+                    <h3 class="font-display text-2xl font-bold text-[#1f1610] leading-snug mt-1 mb-3">What Remains When Order Is Seen Clearly</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3">
+                        <p>No sufficient evidence supports a single billionaire puppet master behind Europe’s 2026 protests. Instead, <strong>three fundamental problems</strong> emerge:</p>
+                        <ol class="list-decimal list-inside space-y-2 text-[13px]">
+                            <li><strong>Speed of amplification</strong> has outpaced institutional verification and correction.</li>
+                            <li><strong>Moral weight of reach:</strong> vast audiences magnify consequences even without intent to cause chaos.</li>
+                            <li><strong>Private alternatives</strong> gradually detach the most influential group from dependence on shared public infrastructure.</li>
+                        </ol>
+                    </div>
+                `
+            },
+            // ================= PAGE 58 =================
+            {
+                pageNumber: 58,
+                section: 'Chapter 12 • Summary',
+                html: `
+                    <h3 class="font-display text-xl font-bold text-[#1f1610] mb-2.5">One-Sentence Answer &amp; Chapter Recap</h3>
+                    <p class="font-serif italic text-[13px] text-burgundy bg-burgundy/[0.06] border-l-4 border-burgundy p-3.5 rounded-r-xl mb-3">
+                        “Modern billionaires do not have to be anarchists to weaken order; it is enough to hold wealth that reduces dependence on the system, alongside influence that makes others question its legitimacy.”
+                    </p>
+                    <p class="font-serif text-[11.5px] text-inkMuted mb-2.5"><em>Treated strictly as a testable hypothesis (Links 7–8), not a proven empirical verdict.</em></p>
+                    <div class="font-serif text-[12px] text-[#33271e] leading-relaxed space-y-1">
+                        <p><strong>Ch. 1:</strong> Material triggers • <strong>Ch. 2:</strong> Anarchy &amp; access • <strong>Ch. 3:</strong> Rumor speed • <strong>Ch. 4–5:</strong> Musk &amp; Trump • <strong>Ch. 6:</strong> Pragmatic aims, high impact • <strong>Ch. 7–8:</strong> Automation &amp; bunker limits • <strong>Ch. 9:</strong> Exit vs. voice • <strong>Ch. 10:</strong> Exchange asymmetry • <strong>Ch. 11:</strong> 2027 scenarios.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 59 =================
+            {
+                pageNumber: 59,
+                section: 'Chapter 12 • Questions',
+                html: `
+                    <h3 class="font-display text-xl font-bold text-[#1f1610] mb-3">Three Questions for the Reader</h3>
+                    <div class="font-serif text-[13.5px] leading-relaxed text-[#33271e] space-y-3.5">
+                        <p><strong>1.</strong> Who is actually the <em>cause</em> of an event, who <em>amplifies</em> it, and who ultimately gains <em>protection or benefit</em>?</p>
+                        <p><strong>2.</strong> Which claims are backed by primary <em>evidence</em>, which are <em>interpretation</em>, and which remain <em>hypothesis</em>?</p>
+                        <p><strong>3.</strong> Who has the ability to <em>leave</em> when the system fails, and who has no choice but to stay?</p>
+                    </div>
+                    <div class="mt-6 p-4 rounded-xl bg-ink/[0.04] border border-ink/15 font-serif text-[13px]">
+                        <p class="font-sans font-bold uppercase tracking-wider text-[10.5px] text-burgundy mb-1">Order as a Public Good</p>
+                        Order is not owned by the police. It depends on public trust—and is needed most by those who cannot buy a private replacement.
+                    </div>
+                `
+            },
+            // ================= PAGE 60 =================
+            {
+                pageNumber: 60,
+                section: 'Closing Reflections',
+                html: `
+                    <h3 class="font-display text-xl font-bold text-[#1f1610] mb-2.5">Closing Reflection</h3>
+                    <p class="font-serif text-[13.5px] leading-relaxed text-[#33271e] mb-4">
+                        An order will not endure merely because some people are able to protect themselves when it begins to collapse. <strong>It can endure only if there are still enough people who have reason to defend it.</strong>
+                    </p>
+                    <div class="p-4 rounded-xl bg-gradient-to-br from-[#3d161a] to-[#261113] text-amber-50 border border-gold/40 shadow-md">
+                        <span class="inline-block text-[10px] font-sans font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-gold/25 text-amber-200 mb-2">Part 3 • Pages 61–70 Next</span>
+                        <h4 class="font-display text-lg font-bold mb-1.5">Appendix A &amp; Complete References</h4>
+                        <p class="font-serif text-[12.5px] text-amber-100/85 leading-relaxed">
+                            Turn the page to explore <strong>Appendix A: Glossary</strong> (10 key terms) followed by the <strong>complete A–Z References list</strong> with every annotation and clickable URL preserved.
+                        </p>
+                    </div>
+                `
+            },
+            // ================= PAGE 61 =================
+            {
+                pageNumber: 61,
+                section: 'Appendix A • Glossary',
+                html: `
+                    <span class="text-[10.5px] font-sans font-bold uppercase tracking-widest text-burgundy">Appendix A</span>
+                    <h3 class="font-display text-2xl font-bold text-[#1f1610] leading-snug mt-1 mb-3">Glossary of Key Terms</h3>
+                    <div class="font-serif text-[11.8px] leading-[1.48] text-[#33271e] space-y-2">
+                        <p><strong>Anarchism:</strong> A tradition of political philosophy that rejects coercive and hierarchical authority; not the same as chaos.</p>
+                        <p><strong>Anarchy (lay):</strong> Everyday usage meaning chaos and the absence of rules.</p>
+                        <p><strong>Amplification:</strong> The acceleration and widening of the spread of information, true or false, through networks.</p>
+                        <p><strong>Gardes à vue:</strong> Detention by police in France before it is decided whether legal proceedings will continue.</p>
+                        <p><strong>Parcoursup:</strong> France’s national university application platform that became the target of student criticism.</p>
+                        <p><strong>Exit option:</strong> A person’s ability to leave a system or place when that system deteriorates.</p>
+                        <p><strong>Distributed generation:</strong> Small-scale, dispersed electricity generation, the opposite of large centralized power plants.</p>
+                        <p><strong>Amplifier:</strong> A factor that accelerates or widens an event, but is not its original cause.</p>
+                        <p><strong>Stowaway:</strong> A party that rides on a movement that is not its own for its own interests.</p>
+                        <p><strong>Pragmatic in aims, not low in impact:</strong> This book’s formulation: an actor who pursues interests through institutions, but whose manner of acting and speaking can have a major impact on public trust.</p>
+                    </div>
+                `
+            },
+            // ================= PAGE 62 =================
+            {
+                pageNumber: 62,
+                section: 'References • A–B',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">References (A–B)</h3>
+                    <div class="font-serif text-[10.6px] leading-[1.44] text-[#33271e] space-y-2.5">
+                        <p><strong>Acemoglu, D., &amp; Restrepo, P. (2020).</strong> Robots and jobs: Evidence from US labor markets. <em>Journal of Political Economy</em>, 128(6), 2188–2244. <a href="https://doi.org/10.1086/705716" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">doi.org/10.1086/705716</a><br><span class="text-inkMuted italic">Annotation: Peer-reviewed study on industrial robots, employment (−0.2 pp), and wages (−0.42%) in US local labor markets. Ch. 7.</span></p>
+
+                        <p><strong>Acemoglu, D., Johnson, S., &amp; Robinson, J. A. (2001).</strong> The colonial origins of comparative development: An empirical investigation. <em>American Economic Review</em>, 91(5), 1369–1401. <a href="https://doi.org/10.1257/aer.91.5.1369" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">doi.org/10.1257/aer.91.5.1369</a><br><span class="text-inkMuted italic">Annotation: Influential article on settler mortality and persistent colonial institutions. Academically debated. Ch. 10.</span></p>
+
+                        <p><strong>Agence France-Presse. (2025, September 15).</strong> UK PM’s office slams Musk’s ‘inflammatory language’ at far-right rally. <em>Prothom Alo English</em>. <a href="https://en.prothomalo.com/amp/story/international/europe/n03skprfae" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Condemnation of Musk’s speech and 26 police officers injured on 13 Sep 2025. Ch. 4.</span></p>
+
+                        <p><strong>Associated Press. (2025, January 20).</strong> Trump issues sweeping pardon of people charged with crimes in Jan. 6 insurrection. <em>PBS NewsHour</em>. <a href="https://www.pbs.org/newshour/politics/trump-issues-sweeping-pardon-of-people-charged-with-crimes-in-jan-6-insurrection" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Report on ~1,500 Jan 6 defendants pardoned, trial sentences, and guilty pleas. Ch. 5.</span></p>
+
+                        <p><strong>Associated Press. (2026, October 5).</strong> What to know about Spain’s housing protests sparked by the eviction of an 87-year-old woman. <em>PBS NewsHour</em>. <a href="https://pbs.org/newshour/world/what-to-know-about-spains-housing-protests-sparked-by-an-87-year-old-womans-eviction" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Explainer on Spain’s housing protests, emergency decree rejection, and 2023 housing law. Ch. 1.</span></p>
+
+                        <p><strong>Britannica. (2024, March 4).</strong> <em>Trump v. Anderson</em>. Encyclopaedia Britannica. <a href="https://www.britannica.com/topic/Trump-v-Anderson" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Summary of the US Supreme Court ruling overturning Colorado’s disqualification. Ch. 5.</span></p>
+
+                        <p><strong>Business Insider. (2026, March 4).</strong> How wealthy tech leaders have prepped for a possible doomsday, from underground bunkers to gun stockpiles. <a href="https://www.businessinsider.nl/how-wealthy-tech-leaders-have-prepped-for-a-possible-doomsday-from-underground-bunkers-to-gun-stockpiles/" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Summary of tech-leader preparations, Reid Hoffman (2017), and Wired (2023) on Koolau Ranch. Ch. 8.</span></p>
+                    </div>
+                `
+            },
+            // ================= PAGE 63 =================
+            {
+                pageNumber: 63,
+                section: 'References • C–E',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">References (C–E)</h3>
+                    <div class="font-serif text-[10.6px] leading-[1.44] text-[#33271e] space-y-2.5">
+                        <p><strong>CBS News. (2025, January 20).</strong> Trump pardons about 1,500 Jan. 6 defendants. <a href="https://www.cbsnews.com/news/trump-jan-6-pardons" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Report citing DOJ figure of 140+ assaulted officers and responses from injured police. Ch. 5 &amp; 6.</span></p>
+
+                        <p><strong>Cohen, M. (2025, January 21).</strong> They assaulted cops and tried to overturn an election. What to know about Trump’s mass pardons. <em>CNN / ABC7</em>. <a href="https://abc7.com/post/assaulted-cops-tried-overturn-election-what-know-trumps-mass-pardons-january-6-rioters/15822374/" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Scope of pardons: ~98% of those convicted and dismissal of ~300 pending cases. Ch. 5.</span></p>
+
+                        <p><strong>Corbett, H., Mitchell, B., &amp; Murphy-Johns, S. (2025, September 14).</strong> Elon Musk calls for change to UK Government at London rally. <em>PA Media</em>. <a href="https://www.hellorayo.co.uk/downtown/uk/news/elon-musk-speech-london-rally" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Video speech at Unite the Kingdom rally (~110,000 attendees; ~5,000 counter-protesters). Ch. 4.</span></p>
+
+                        <p><strong>Crosby, A. W. (1972).</strong> <em>The Columbian exchange: Biological and cultural consequences of 1492</em>. Greenwood Press. <a href="https://mlc.overdrive.com/mlc-brandon/content/media/2507101" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Work that popularized the term “Columbian Exchange.” Ch. 10.</span></p>
+
+                        <p><strong>de Zwart, P., &amp; van Zanden, J. L. (2018).</strong> <em>The origins of globalization: World trade in the making of the global economy, 1500–1800</em>. Cambridge University Press. <a href="https://doi.org/10.1017/9781108551410" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">doi.org/10.1017/9781108551410</a><br><span class="text-inkMuted italic">Annotation: Early globalization trade networks and uneven regional outcomes. Ch. 10.</span></p>
+
+                        <p><strong>EDMO Ireland. (2023).</strong> How misinformation and far-right groups sparked a riot in Dublin after the stabbing of three children at a school. <a href="https://edmo.eu/publications/how-misinformation-and-far-right-groups-sparked-a-riot-in-dublin-after-the-stabbing-of-three-children-at-a-school/" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Disinformation and far-right mobilization in the Nov 2023 Dublin riot. Ch. 3.</span></p>
+
+                        <p><strong>Eurofound. (2024).</strong> <em>The political dimension of social cohesion in Europe</em>. Publications Office of the EU. <a href="https://www.eurofound.europa.eu/en/publications/all/political-dimension-social-cohesion-europe" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Two decades of European Social Survey data; no overall cohesion decline, links unemployment to protest. Ch. 1, 2 &amp; 9.</span></p>
+                    </div>
+                `
+            },
+            // ================= PAGE 64 =================
+            {
+                pageNumber: 64,
+                section: 'References • E–G',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">References (E–G)</h3>
+                    <div class="font-serif text-[10.8px] leading-[1.48] text-[#33271e] space-y-3">
+                        <p><strong>European Commission. (2025, December 5).</strong> Commission fines X €120 million under the Digital Services Act. <a href="https://digital-strategy.ec.europa.eu/en/news/commission-fines-x-eu120-million-under-digital-services-act" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Official press release on the first DSA non-compliance fine, including researcher data access failures. Ch. 4.</span></p>
+
+                        <p><strong>Fortune. (2025, December 6).</strong> Elon Musk’s X fined $140 million by EU for breaching digital regulations. <a href="https://fortune.com/2025/12/06/elon-musk-x-fined-140-million-by-eu-for-breaching-digital-regulations/" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Report on the EU fine against X and potential friction with Washington over free speech. Ch. 4.</span></p>
+
+                        <p><strong>Goodwin. (2025).</strong> EC issues first non-compliance fine under the DSA: X fined €120 million for dark patterns and transparency failures. <em>JD Supra</em>. <a href="https://www.jdsupra.com/legalnews/ec-issues-first-non-compliance-fine-4395651/" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Legal analysis of X’s three violations and VLOP designation since April 2023. Ch. 4.</span></p>
+
+                        <p><strong>Guinness, K., Bollmer, G., &amp; Doig, T. (2024, March 2).</strong> Billionaires are building bunkers and buying islands: Are they prepping for the apocalypse or pioneering a new feudalism? <em>The Conversation</em>. <a href="https://theconversation.com/billionaires-are-building-bunkers-and-buying-islands-but-are-they-prepping-for-the-apocalypse-or-pioneering-a-new-feudalism-223987" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Academic essay analyzing Koolau Ranch and similar compounds as possible “new feudalism.” Ch. 8.</span></p>
+                    </div>
+                `
+            },
+            // ================= PAGE 65 =================
+            {
+                pageNumber: 65,
+                section: 'References • H–I',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">References (H–I)</h3>
+                    <div class="font-serif text-[10.6px] leading-[1.45] text-[#33271e] space-y-2.5">
+                        <p><strong>Hirschman, A. O. (1970).</strong> <em>Exit, voice, and loyalty: Responses to decline in firms, organizations, and states</em>. Harvard University Press. <a href="https://ius.uzh.ch/dam/jcr%3Ae3252425-6735-473a-93b2-a3b04dc96fe3/HirschmanExitVoiceLoyalty.pdf" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">PDF Link</a><br><span class="text-inkMuted italic">Annotation: Classic framework of Exit, Voice, and Loyalty. Conceptual backbone of Ch. 9.</span></p>
+
+                        <p><strong>House of Commons Home Affairs Committee. (2025).</strong> <em>Police response to the 2024 summer disorder</em> (HC 381). UK Parliament. <a href="https://publications.parliament.uk/pa/cm5901/cmselect/cmhaff/381/report.html" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Official report (14 Apr 2025): 1,804 arrests, 302 injured officers, uncertain disinformation trigger. Ch. 3, 4 &amp; 6.</span></p>
+
+                        <p><strong>International Energy Agency. (2026a).</strong> <em>Energy system resilience</em>. IEA. <a href="https://www.iea.org/reports/energy-system-resilience" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Ten resilience lessons from Ukraine; 18 GW demand vs ~11 GW capacity (mid-Jan 2026). Ch. 7 &amp; 8.</span></p>
+
+                        <p><strong>International Energy Agency. (2026b).</strong> <em>Ukraine’s energy security 2026</em>. IEA. <a href="https://www.iea.org/reports/ukraines-energy-security-2026" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: 6–9 mo equipment delivery, rare island-mode capability, industrial load cut first. Ch. 8 &amp; 9.</span></p>
+
+                        <p><strong>International Federation of Robotics. (2025, September 25).</strong> Global robot demand in factories doubles over 10 years [World Robotics 2025]. <a href="https://ifr.org/ifr-press-releases/news/global-robot-demand-in-factories-doubles-over-10-years/" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: 542,000 new industrial robots in 2024; 4.66M operational stock; Asia 74% share. Ch. 7.</span></p>
+
+                        <p><strong>International Organization for Standardization. (2019).</strong> <em>ISO 22301:2019 Security and resilience — Business continuity management systems</em>. <a href="https://www.iso.org/publication/PUB100442" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: International standard for business continuity management. Ch. 7.</span></p>
+                    </div>
+                `
+            },
+            // ================= PAGE 66 =================
+            {
+                pageNumber: 66,
+                section: 'References • I–L',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">References (I–L)</h3>
+                    <div class="font-serif text-[10.6px] leading-[1.45] text-[#33271e] space-y-2.5">
+                        <p><strong>Irish Times. (2023a, November 24).</strong> “Seven o’clock, be in town, everyone”: How the far right lit the fuse of violence in Dublin. <a href="https://www.irishtimes.com/crime-law/2023/11/24/seven-oclock-be-in-town-everyone-bally-up-tool-up-how-the-far-right-lit-the-fuse-of-violence-in-dublin" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Spread of Dublin attack news on far-right channels in under 45 minutes. Ch. 3.</span></p>
+
+                        <p><strong>Irish Times. (2023b, December 19).</strong> Dublin riots: Gardaí surprised at speed disinformation spread online before disorder, says Harris. <a href="https://www.irishtimes.com/crime-law/2023/12/19/dublin-riots-gardai-surprised-at-speed-disinformation-spread-online-before-disorder-says-harris" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Garda Commissioner statement on speed of online disinformation. Ch. 3.</span></p>
+
+                        <p><strong>KQED. (2021, February 13).</strong> Senate acquits Trump in impeachment trial again. <a href="https://kqed.org/news/11860375/senate-acquits-trump-in-impeachment-trial-again" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: 57–43 Senate vote (7 Republicans guilty), short of 67-vote threshold. Ch. 5.</span></p>
+
+                        <p><strong>Krcmaric, D., Nelson, S. C., &amp; Roberts, A. (2024).</strong> Billionaire politicians: A global perspective. <em>Perspectives on Politics</em>, 22(2), 357–371. <a href="https://www.cambridge.org/core/journals/perspectives-on-politics/article/billionaire-politicians-a-global-perspective/1AD0E0C33FE43165B14DD981533E00DD" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Dataset of 2,000+ Forbes billionaires: &gt;11% held/pursued office, more often in autocracies. Ch. 2.</span></p>
+
+                        <p><strong>Latona, D., &amp; Martinez, G. (2026, September 30).</strong> Protesters camped out across Spain demand passage of housing measures. <em>Reuters</em>. <a href="https://www.reuters.com/world/protesters-camped-out-across-spain-demand-passage-housing-measures-2026-09-30/" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Puerta del Sol camp and nationwide tenant protection demands. Ch. 1.</span></p>
+
+                        <p><strong>Lawfare. (2024).</strong> Section 3, insurrection, and the 2024 election event [Litigation tracker]. <a href="https://www.lawfaremedia.org/projects-series/archived-projects/the-trump-trials/section-3-litigation-tracker/section-3-insurrection-and-the-2024-election-event" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Litigation tracker covering 14th Amendment § 3 and Trump v. Anderson concurrences. Ch. 5.</span></p>
+
+                        <p><strong>Lawless, J., &amp; Doye, L. (2025, September 15).</strong> British politicians condemn Elon Musk’s comments at anti-migrant rally. <em>Associated Press / AOL</em>. <a href="https://www.aol.com/articles/british-politicians-condemn-elon-musks-095230215.html" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: London speech, Starmer’s condemnation, Ed Davey’s letter, and no sanctions decision. Ch. 4 &amp; 6.</span></p>
+                    </div>
+                `
+            },
+            // ================= PAGE 67 =================
+            {
+                pageNumber: 67,
+                section: 'References • N–O',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">References (N–O)</h3>
+                    <div class="font-serif text-[10.7px] leading-[1.46] text-[#33271e] space-y-2.5">
+                        <p><strong>NBC News. (2023, November 24).</strong> Riots erupt in Dublin after young children are stabbed. <a href="https://www.nbcnews.com/news/world/riots-erupt-dublin-young-children-stabbed-rcna126545" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Dublin riots and police withholding suspect nationality. Ch. 3.</span></p>
+
+                        <p><strong>Nunn, N., &amp; Qian, N. (2010).</strong> The Columbian exchange: A history of disease, food, and ideas. <em>Journal of Economic Perspectives</em>, 24(2), 163–188. <a href="https://www.aeaweb.org/articles?id=10.1257/jep.24.2.163" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Economic-history review of asymmetrical post-1492 exchange. Ch. 10.</span></p>
+
+                        <p><strong>OECD. (2024a).</strong> <em>OECD anti-corruption and integrity outlook 2024: Lobbying</em>. OECD Publishing. <a href="https://www.oecd.org/en/publications/anti-corruption-and-integrity-outlook-2024_968587cd-en/full-report/component-7.html" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Lobbying transparency as a public integrity risk. Used as governance frame. Ch. 2.</span></p>
+
+                        <p><strong>OECD. (2024b).</strong> <em>The OECD Reinforcing Democracy Initiative: Monitoring report</em>. OECD Publishing. <a href="https://www.oecd.org/en/publications/the-oecd-reinforcing-democracy-initiative_9543bcfb-en.html" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Monitoring democratic trust and institutional resilience. Ch. 2 &amp; 12.</span></p>
+
+                        <p><strong>Oxfam International. (2026a, January).</strong> <em>Resisting the rule of the rich: Protecting freedom from billionaire power</em>. <a href="https://www.oxfam.org/en/research/resisting-rule-rich" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: 3,000+ billionaires holding US$18.3T; advocacy report paired with methodology note. Ch. 2 &amp; 9.</span></p>
+
+                        <p><strong>Oxfam International. (2026b).</strong> <em>Resisting the rule of the super-rich: Methodology note</em>. <a href="https://webassets.oxfamamerica.org/media/documents/Resisting_the_Rule_of_the_Rich_Methodology_Note.pdf" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">PDF Link</a><br><span class="text-inkMuted italic">Annotation: Defines formal executive/legislative office (242 billionaires; 0.0009% base rate). Ch. 2.</span></p>
+                    </div>
+                `
+            },
+            // ================= PAGE 68 =================
+            {
+                pageNumber: 68,
+                section: 'References • R',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">References (R)</h3>
+                    <div class="font-serif text-[10.8px] leading-[1.48] text-[#33271e] space-y-3">
+                        <p><strong>Reuters. (2025, April 5).</strong> Protesters rally across Spain against housing crisis, tourist flats. <a href="https://www.reuters.com/world/europe/protesters-rally-across-spain-against-housing-crisis-tourist-flats-2025-04-05/" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Earlier 2025 housing protests showing long-building Spanish grievances before Sep 2026. Ch. 1.</span></p>
+
+                        <p><strong>Reuters. (2026, November 5).</strong> Explainer: France protests: What is behind the unrest and what comes next? <a href="https://www.reuters.com/world/europe/france-protests-what-is-behind-unrest-what-comes-next-2026-11-05/" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: November 2026 union and student rallies over living costs and public services. Ch. 1.</span></p>
+
+                        <p><strong>Roboflow. (2026, May 4).</strong> Lights-out manufacturing. <em>Roboflow Blog</em>. <a href="https://roboflow.com/blog/lights-out-manufacturing" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Technical explainer on lights-out factories, FANUC example, and electricity requirement. Ch. 7.</span></p>
+
+                        <p><strong>Rushkoff, D. (2022).</strong> <em>Survival of the richest: Escape fantasies of the tech billionaires</em>. W. W. Norton. <a href="https://kurtayacademics.com/wp-content/uploads/2022/09/Survival-of-the-Richest-Escape-Fantasies-of-th-Tech-Billionaires-9780393881066-Douglas-Rushkoff-z-lib.org_.pdf" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">PDF Link</a><br><span class="text-inkMuted italic">Annotation: Author’s account of billionaire bunker questions and the isolation “mentality.” Ch. 8.</span></p>
+                    </div>
+                `
+            },
+            // ================= PAGE 69 =================
+            {
+                pageNumber: 69,
+                section: 'References • S–T',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">References (S–T)</h3>
+                    <div class="font-serif text-[10.6px] leading-[1.45] text-[#33271e] space-y-2.5">
+                        <p><strong>Siemens. (2023, June 30).</strong> Lights-out factory. <a href="https://www.siemens.com/fi-fi/technology/lights-out-factory/" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Industry explainer on lights-out and “lights-sparse” factories with remote oversight. Ch. 7.</span></p>
+
+                        <p><strong>Sky News. (2024).</strong> Elon Musk hits back at Sir Keir Starmer after civil war comments dismissed. <a href="https://news.sky.com/story/elon-musk-hits-back-at-sir-keir-starmer-after-civil-war-comments-dismissed-13191316" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: August 2024 exchange over Musk’s “civil war is inevitable” comment on X. Ch. 4.</span></p>
+
+                        <p><strong>Standard Bots. (2025, April 3).</strong> Lights-out manufacturing in 2026: Fully automated factories &amp; dark factory trends. <a href="https://standardbots.com/articles/lights-out-manufacturing" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Notes most modern plants operate hybrid models rather than fully human-free. Ch. 7.</span></p>
+
+                        <p><strong>Stouffer, K., Pease, M., Tang, C., et al. (2023).</strong> <em>Guide to operational technology (OT) security</em> (NIST SP 800-82r3). <a href="https://doi.org/10.6028/NIST.SP.800-82r3" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">doi.org/10.6028/NIST.SP.800-82r3</a><br><span class="text-inkMuted italic">Annotation: Official NIST guide on OT, PLC, and SCADA industrial control security. Ch. 7.</span></p>
+
+                        <p><strong>Thiel, P. (2009, April 13).</strong> The education of a libertarian. <em>Cato Unbound</em>. <a href="https://www.cato-unbound.org/2009/04/13/peter-thiel/education-libertarian" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a><br><span class="text-inkMuted italic">Annotation: Primary essay questioning compatibility of freedom and democracy, urging exit from politics. Ch. 2.</span></p>
+
+                        <p><strong>Ton, D. T., &amp; Smith, M. A. (2012).</strong> The U.S. Department of Energy’s microgrid initiative. <em>The Electricity Journal</em>, 25(8), 84–94. <a href="https://doi.org/10.1016/j.tej.2012.09.013" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">doi.org/10.1016/j.tej.2012.09.013</a><br><span class="text-inkMuted italic">Annotation: Widely referenced DOE microgrid definition. Ch. 7.</span></p>
+
+                        <p><strong><em>Trump v. Anderson</em>, 601 U.S. 100 (2024).</strong> <a href="https://www.supremecourt.gov/opinions/23pdf/23-719_19m2.pdf" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">PDF Link</a><br><span class="text-inkMuted italic">Annotation: US Supreme Court ruling (4 Mar 2024) reversing Colorado ballot disqualification. Ch. 5.</span></p>
+                    </div>
+                `
+            },
+            // ================= PAGE 70 =================
+            {
+                pageNumber: 70,
+                section: 'References • U–W',
+                html: `
+                    <h3 class="font-display text-lg font-bold text-[#1f1610] mb-2">References (U–W)</h3>
+                    <div class="font-serif text-[10.5px] leading-[1.42] text-[#33271e] space-y-2">
+                        <p><strong>U.S. Const. amend. XIV, § 3.</strong> <a href="https://www.archives.gov/founding-docs/amendments-11-27" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a> — <span class="text-inkMuted italic">Disqualification clause for insurrection. Ch. 5.</span></p>
+
+                        <p><strong>U.S. Department of Energy, Grid Deployment Office. (2024, January).</strong> <em>Microgrid overview fact sheet</em>. <a href="https://www.energy.gov/sites/default/files/2024-01/2024-01-18%20Microgrid%20Overview%20Fact%20Sheet.pdf" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">PDF Link</a> — <span class="text-inkMuted italic">Island mode &amp; avg. US$2–5M per MW cost. Ch. 7 &amp; 8.</span></p>
+
+                        <p><strong>U.S. House Select Committee to Investigate the Jan. 6th Attack. (2022).</strong> <em>Final report</em>. GPO. <a href="https://www.govinfo.gov/content/pkg/GPO-J6-REPORT/html-submitted/index.html" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a> — <span class="text-inkMuted italic">Disputed by some Republican lawmakers. Ch. 5 &amp; 6.</span></p>
+
+                        <p><strong>Uzan, R. (2026, October 28).</strong> What’s behind the protests and riots in France, and what comes next. <em>Council on Foreign Relations</em>. <a href="https://www.cfr.org/articles/whats-behind-the-protests-and-riots-in-france-and-what-comes-next" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a> — <span class="text-inkMuted italic">Core analysis of France 2026 protests. Ch. 1.</span></p>
+
+                        <p><strong>World Economic Forum. (2025a, January 7).</strong> <em>The future of jobs report 2025</em>. <a href="https://www.weforum.org/reports/the-future-of-jobs-report-2025/in-full/" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a> — <span class="text-inkMuted italic">170M created, 92M displaced, +78M net by 2030. Ch. 7.</span></p>
+
+                        <p><strong>World Economic Forum. (2025b, October).</strong> <em>Jobs of tomorrow: Technology and the future of the world’s largest workforces</em>. <a href="https://www.weforum.org/publications/jobs-of-tomorrow-technology-and-the-future-of-the-world-s-largest-workforces" target="_blank" rel="noopener noreferrer" class="text-burgundy underline hover:text-amber-700 break-all">Link</a> — <span class="text-inkMuted italic">AI/robotics impact across seven job families (~80% of workforce). Ch. 7.</span></p>
+                    </div>
+                    <div class="mt-4 p-3 rounded-xl bg-gradient-to-r from-[#3d161a] to-[#261113] text-amber-50 border border-gold/40 text-center">
+                        <span class="text-[10px] font-sans font-bold uppercase tracking-widest text-gold">End of Complete Edition (70 Pages / 35 Spreads)</span>
+                    </div>
+                `
+            }
+        ];
+
+        // Bookshelf Catalog
+        const catalog = [
+            {
+                id: 'old-world-new-world',
+                isComingSoon: false,
+                title: 'Old World, New World',
+                subtitle: 'Angry Streets, Calm Summits',
+                badge: 'Complete Edition • 70 Pages (35 Spreads)',
+                coverGradient: 'linear-gradient(155deg, #5e1d22 0%, #3d1216 58%, #240a0d 100%)',
+                coverSvg: `
+                    <svg viewBox="0 0 120 100" class="w-20 h-20 mx-auto">
+                        <circle cx="60" cy="50" r="38" fill="none" stroke="#c89b45" stroke-width="1.2" opacity="0.55"/>
+                        <circle cx="60" cy="50" r="28" fill="none" stroke="#e3c078" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+                        <path d="M32 50 Q60 28 88 50" fill="none" stroke="#e3c078" stroke-width="1.8"/>
+                        <path d="M32 50 Q60 72 88 50" fill="none" stroke="#c89b45" stroke-width="1.8"/>
+                        <circle cx="60" cy="50" r="5" fill="#e3c078"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'slot-2',
+                isComingSoon: true,
+                title: 'Future Volume II',
+                subtitle: 'Reserved shelf slot',
+                category: 'Coming Soon'
+            },
+            {
+                id: 'slot-3',
+                isComingSoon: true,
+                title: 'Future Volume III',
+                subtitle: 'Reserved shelf slot',
+                category: 'Coming Soon'
+            }
+        ];
+
+        // State
+        let currentSpreadIndex = 0; // 0..14 (15 spreads = 30 pages)
+        const totalSpreads = Math.ceil(bookPages.length / 2);
+
+        // Render bookshelf view
+        function renderBookshelf() {
+            const grid = document.getElementById('books-grid');
+            grid.innerHTML = catalog.map(book => {
+                if (book.isComingSoon) {
+                    return `
+                        <div class="w-full h-[320px] sm:h-[350px] rounded-r-xl rounded-l-sm border-2 border-dashed border-amber-200/20 bg-stone-900/35 flex flex-col items-center justify-center p-6 text-center select-none">
+                            <div class="w-12 h-12 rounded-full border border-amber-200/25 flex items-center justify-center text-amber-200/40 mb-3 text-lg font-serif">+</div>
+                            <span class="text-[11px] font-semibold uppercase tracking-widest text-amber-200/45 mb-1">${book.category}</span>
+                            <h3 class="font-display text-lg text-stone-300/60 font-semibold">${book.title}</h3>
+                            <p class="text-xs text-stone-400/50 mt-1">${book.subtitle}</p>
+                        </div>
+                    `;
+                }
+                return `
+                    <button onclick="openBook()" class="book-card text-left w-full h-[320px] sm:h-[350px] rounded-r-xl rounded-l-sm overflow-hidden shadow-[0_16px_30px_rgba(0,0,0,0.55)] cursor-pointer group flex flex-col relative border-l-[12px] border-black/40" style="background: ${book.coverGradient};">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-white/10 pointer-events-none"></div>
+                        <div class="absolute right-4 top-0 bottom-0 w-px bg-gold/25 pointer-events-none"></div>
+                        <div class="p-6 flex flex-col justify-between h-full w-full relative z-10">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[9.5px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-gold/20 text-amber-200 border border-gold/30">Complete • 70 pp.</span>
+                                <span class="text-xs text-amber-100/70 font-medium">35 Spreads</span>
+                            </div>
+                            <div class="my-auto py-1 transform group-hover:scale-105 transition-transform duration-300">
+                                ${book.coverSvg}
+                            </div>
+                            <div>
+                                <h2 class="font-display text-xl sm:text-2xl font-bold text-amber-50 leading-snug group-hover:text-amber-200 transition-colors">${book.title}</h2>
+                                <p class="font-serif italic text-xs text-amber-100/75 mt-1 mb-2">${book.subtitle}</p>
+                                <p class="text-[10px] text-amber-200/70 mb-2.5">${book.badge}</p>
+                                <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold">
+                                    <span>Open Hardcover</span>
+                                    <svg class="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function openBook() {
+            currentSpreadIndex = 0;
+            document.getElementById('shelf-view').classList.add('hidden');
+            const reader = document.getElementById('reader-view');
+            reader.classList.remove('hidden');
+            reader.classList.add('flex');
+            renderSpread();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeBook() {
+            closeHotspot();
+            document.getElementById('reader-view').classList.add('hidden');
+            document.getElementById('reader-view').classList.remove('flex');
+            document.getElementById('shelf-view').classList.remove('hidden');
+        }
+
+        function renderSpread() {
+            const leftIdx = currentSpreadIndex * 2;
+            const rightIdx = leftIdx + 1;
+            const leftPage = bookPages[leftIdx];
+            const rightPage = bookPages[rightIdx];
+
+            // Retrigger subtle fade animation
+            const lpEl = document.getElementById('left-page');
+            const rpEl = document.getElementById('right-page');
+            lpEl.classList.remove('page-reveal');
+            rpEl.classList.remove('page-reveal');
+            void lpEl.offsetWidth;
+            lpEl.classList.add('page-reveal');
+            rpEl.classList.add('page-reveal');
+
+            // Scroll pages back to top
+            lpEl.scrollTop = 0;
+            rpEl.scrollTop = 0;
+
+            if (leftPage) {
+                document.getElementById('left-running-right').textContent = leftPage.section;
+                document.getElementById('left-body').innerHTML = leftPage.html;
+                document.getElementById('left-page-num').textContent = leftPage.pageNumber;
+            }
+            if (rightPage) {
+                document.getElementById('right-running-left').textContent = rightPage.section;
+                document.getElementById('right-body').innerHTML = rightPage.html;
+                document.getElementById('right-page-num').textContent = rightPage.pageNumber;
+            } else {
+                document.getElementById('right-running-left').textContent = '';
+                document.getElementById('right-body').innerHTML = '';
+                document.getElementById('right-page-num').textContent = '';
+            }
+
+            // Sync navigation controls
+            const pStart = leftIdx + 1;
+            const pEnd = Math.min(rightIdx + 1, bookPages.length);
+            document.getElementById('btn-prev').disabled = currentSpreadIndex === 0;
+            document.getElementById('btn-next').disabled = currentSpreadIndex === totalSpreads - 1;
+            document.getElementById('chapter-jump').value = String(currentSpreadIndex);
+            document.getElementById('spread-counter').textContent = `Pages ${pStart}–${pEnd} of ${bookPages.length} (Spread ${currentSpreadIndex + 1} / ${totalSpreads})`;
+
+            // Render compact spread dots
+            const dots = document.getElementById('spread-dots');
+            dots.innerHTML = Array.from({ length: totalSpreads }, (_, i) => `
+                <button onclick="goToSpread(${i})" class="h-2 rounded-full transition-all cursor-pointer ${i === currentSpreadIndex ? 'w-6 bg-gold' : 'w-2 bg-stone-500/60 hover:bg-stone-400'}" aria-label="Go to spread ${i + 1}"></button>
+            `).join('');
+        }
+
+        function turnSpread(delta) {
+            const next = currentSpreadIndex + delta;
+            if (next >= 0 && next < totalSpreads) {
+                currentSpreadIndex = next;
+                renderSpread();
+            }
+        }
+
+        function goToSpread(index) {
+            if (index >= 0 && index < totalSpreads) {
+                currentSpreadIndex = index;
+                renderSpread();
+            }
+        }
+
+        function handleChapterJump(val) {
+            const idx = Number(val);
+            if (!Number.isNaN(idx)) goToSpread(idx);
+        }
+
+        function handlePageJump(e) {
+            e.preventDefault();
+            const input = document.getElementById('page-jump-input');
+            const pageNum = parseInt(input.value, 10);
+            if (!Number.isNaN(pageNum) && pageNum >= 1 && pageNum <= bookPages.length) {
+                goToSpread(Math.floor((pageNum - 1) / 2));
+                input.value = '';
+            }
+        }
+
+        // Hotspot modal controls
+        function openHotspot(id) {
+            const data = hotspotData[id];
+            if (!data) return;
+            document.getElementById('modal-badge').textContent = data.badge;
+            document.getElementById('modal-title').textContent = data.title;
+            document.getElementById('modal-body').textContent = data.body;
+            document.getElementById('modal-source').textContent = data.source;
+            document.getElementById('hotspot-modal').classList.remove('hidden');
+        }
+
+        function closeHotspot() {
+            document.getElementById('hotspot-modal').classList.add('hidden');
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            const isReaderOpen = !document.getElementById('reader-view').classList.contains('hidden');
+            if (!isReaderOpen) return;
+            const isModalOpen = !document.getElementById('hotspot-modal').classList.contains('hidden');
+            if (e.key === 'Escape' && isModalOpen) {
+                closeHotspot();
+            } else if (!isModalOpen && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') {
+                if (e.key === 'ArrowRight') turnSpread(1);
+                if (e.key === 'ArrowLeft') turnSpread(-1);
+            }
+        });
+
+        // Init
+        renderBookshelf();
+    </script>
+</body>
+</html>
